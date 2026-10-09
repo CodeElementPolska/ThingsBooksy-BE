@@ -1,0 +1,15 @@
+{
+  "overlay": "1.0.0",
+  "info": {
+    "title": "Story 017 - reliable integration events (contract delta: NO HTTP change)",
+    "version": "1.0.0"
+  },
+  "extends": "generated/swagger.base.json",
+  "actions": [
+    {
+      "target": "$.info",
+      "description": "No-op: story 017 changes no endpoint, request, response or message (spec FR-012). contract-compose requires a non-empty actions array, so this action re-states the unchanged info block; contract-next.json must equal the base apart from x-fleet provenance.",
+      "update": { "title": "ThingsBooksy API", "version": "v1" }
+    }
+  ]
+}

@@ -42,7 +42,7 @@ public class GetResourceInstanceTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceInstance_AsOwner_Returns200WithCorrectData()
     {
         // Arrange

@@ -92,7 +92,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 1 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task CreateResourceSchema_AsOutsider_Returns403AndPersistsNothing()
     {
         // Arrange
@@ -111,7 +111,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 2 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task GetResourceSchemas_AsOutsider_Returns403WithoutGroupData()
     {
         // Arrange
@@ -127,7 +127,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Rows 3 and 4 (DEC-3: existing 403, missing 404) -------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task GetResourceSchema_AsOutsider_ExistingReturns403AndMissingReturns404()
     {
         // Arrange
@@ -151,7 +151,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 5 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task UpdateResourceSchema_AsOutsider_Returns403AndLeavesSchemaUnchanged()
     {
         // Arrange
@@ -172,7 +172,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 6 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task UpdateResourceSchema_AsOutsiderWithMissingId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -190,7 +190,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 7 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task DeleteResourceSchema_AsOutsider_Returns403AndKeepsSchemaAndInstancesActive()
     {
         // Arrange
@@ -213,7 +213,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 8 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task DeleteResourceSchema_AsOutsiderWithMissingId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -229,7 +229,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 9 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task CreateResourceInstance_AsOutsider_Returns403AndPersistsNothing()
     {
         // Arrange
@@ -249,7 +249,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 10 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task CreateResourceInstance_AsOutsiderWithMissingSchemaId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -267,7 +267,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Rows 11, 12, 14 and 15 — every instance read of G is refused ------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task GetResourceInstances_AsOutsider_EveryInstanceReadReturns403WithoutGroupData()
     {
         // Arrange — G also holds a soft-deleted instance (row 14)
@@ -294,7 +294,7 @@ public class OutsiderAccessBaselineTests : IntegrationTestBase
     // Row 13 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-11")]
+    [Trait("AC", "016/AC-11")]
     public async Task GetResourceInstances_AsOutsiderFilteredByMissingSchema_Returns400ResourceSchemaNotFound()
     {
         // Arrange

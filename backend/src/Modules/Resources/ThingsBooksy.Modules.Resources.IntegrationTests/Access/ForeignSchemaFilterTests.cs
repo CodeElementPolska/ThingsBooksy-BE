@@ -33,7 +33,7 @@ public class ForeignSchemaFilterTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-12")]
+    [Trait("AC", "016/AC-12")]
     public async Task GetResourceInstances_AsOwnerWithOwnGroupAndForeignSchema_Returns200WithEmptyList()
     {
         // Arrange — owner A with group G (schema S, instance I); owner B with group G' (schema S', instance I')
@@ -63,7 +63,7 @@ public class ForeignSchemaFilterTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-12")]
+    [Trait("AC", "016/AC-12")]
     public async Task GetResourceInstances_AsOwnerWithForeignSchemaOnly_Returns403()
     {
         // Arrange

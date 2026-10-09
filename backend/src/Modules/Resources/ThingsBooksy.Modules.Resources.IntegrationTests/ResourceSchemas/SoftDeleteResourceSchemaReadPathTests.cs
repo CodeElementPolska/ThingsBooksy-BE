@@ -55,7 +55,7 @@ public class SoftDeleteResourceSchemaReadPathTests : IntegrationTestBase
 
     [Fact]
     [Trait("AC", "015/AC-10")]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceInstances_IncludeDeletedForSoftDeletedType_ReturnsPropertyValuesWithDefinitionNames()
     {
         // Arrange — schema with two property definitions and one instance carrying a value for each

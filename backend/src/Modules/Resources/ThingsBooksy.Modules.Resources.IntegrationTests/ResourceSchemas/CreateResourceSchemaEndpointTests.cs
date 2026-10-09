@@ -41,8 +41,8 @@ public class CreateResourceSchemaEndpointTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-1")]
+    [Trait("AC", "016/AC-7")]
     public async Task CreateResourceSchema_DuplicateNameInGroup_Returns409()
     {
         // Arrange

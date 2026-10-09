@@ -81,7 +81,7 @@ describe('ResourcesApiService (story 016)', () => {
     return http.expectOne((r) => predicate(r), methodName);
   }
 
-  it('[AC-8] getResourceSchemas lists a group\'s schemas from GET /resources/schemas?groupId=', () => {
+  it('[016/AC-8] getResourceSchemas lists a group\'s schemas from GET /resources/schemas?groupId=', () => {
     start(method(service, 'getResourceSchemas')(GROUP_ID));
 
     const req = expectSingle('getResourceSchemas', (r) => r.method === 'GET' && r.url.endsWith('/resources/schemas'));
@@ -89,14 +89,14 @@ describe('ResourcesApiService (story 016)', () => {
     req.flush([]);
   });
 
-  it('[AC-8] getResourceSchema reads one schema from GET /resources/schemas/{id}', () => {
+  it('[016/AC-8] getResourceSchema reads one schema from GET /resources/schemas/{id}', () => {
     start(method(service, 'getResourceSchema')(SCHEMA_ID));
 
     const req = expectSingle('getResourceSchema', (r) => r.method === 'GET' && r.url.endsWith(`/resources/schemas/${SCHEMA_ID}`));
     req.flush({ id: SCHEMA_ID, groupId: GROUP_ID, name: 'Kayaks', description: null, createdAt: '2026-01-01T00:00:00Z', propertyDefinitions: [] });
   });
 
-  it('[AC-8] createResourceSchema posts to POST /resources/schemas', () => {
+  it('[016/AC-8] createResourceSchema posts to POST /resources/schemas', () => {
     start(
       method(service, 'createResourceSchema')({
         groupId: GROUP_ID,
@@ -110,7 +110,7 @@ describe('ResourcesApiService (story 016)', () => {
     req.flush({ id: SCHEMA_ID });
   });
 
-  it('[AC-8] updateResourceSchema puts to PUT /resources/schemas/{id}', () => {
+  it('[016/AC-8] updateResourceSchema puts to PUT /resources/schemas/{id}', () => {
     start(
       method(service, 'updateResourceSchema')(SCHEMA_ID, {
         name: 'Kayaks',
@@ -123,14 +123,14 @@ describe('ResourcesApiService (story 016)', () => {
     req.flush(null);
   });
 
-  it('[AC-8] deleteResourceSchema deletes via DELETE /resources/schemas/{id}', () => {
+  it('[016/AC-8] deleteResourceSchema deletes via DELETE /resources/schemas/{id}', () => {
     start(method(service, 'deleteResourceSchema')(SCHEMA_ID));
 
     const req = expectSingle('deleteResourceSchema', (r) => r.method === 'DELETE' && r.url.endsWith(`/resources/schemas/${SCHEMA_ID}`));
     req.flush(null);
   });
 
-  it('[AC-8] creating a resource posts resourceSchemaId to POST /resources/instances', () => {
+  it('[016/AC-8] creating a resource posts resourceSchemaId to POST /resources/instances', () => {
     const createInstance = methodNames(service).find((n) => /^create/i.test(n) && !/schema/i.test(n));
     if (!createInstance) {
       throw new Error(`Resources API service has no create-resource method (methods: ${methodNames(service).join(', ')})`);

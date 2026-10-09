@@ -40,7 +40,7 @@ public class RemovedTypesAddressesTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-2")]
+    [Trait("AC", "016/AC-2")]
     public async Task CreateResourceSchemaAtRemovedAddress_AsOwner_Returns404AndPersistsNothing()
     {
         // Arrange
@@ -57,7 +57,7 @@ public class RemovedTypesAddressesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-2")]
+    [Trait("AC", "016/AC-2")]
     public async Task GetResourceSchemasAtRemovedAddress_AsOwner_Returns404()
     {
         // Arrange
@@ -74,7 +74,7 @@ public class RemovedTypesAddressesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-2")]
+    [Trait("AC", "016/AC-2")]
     public async Task GetResourceSchemaAtRemovedAddress_AsOwnerForExistingSchema_Returns404()
     {
         // Arrange
@@ -91,7 +91,7 @@ public class RemovedTypesAddressesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-2")]
+    [Trait("AC", "016/AC-2")]
     public async Task UpdateResourceSchemaAtRemovedAddress_AsOwnerForExistingSchema_Returns404AndLeavesSchemaUnchanged()
     {
         // Arrange
@@ -111,7 +111,7 @@ public class RemovedTypesAddressesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-2")]
+    [Trait("AC", "016/AC-2")]
     public async Task DeleteResourceSchemaAtRemovedAddress_AsOwnerForExistingSchema_Returns404AndKeepsSchemaActive()
     {
         // Arrange
@@ -135,7 +135,7 @@ public class RemovedTypesAddressesTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-2")]
+    [Trait("AC", "016/AC-2")]
     public async Task CallRemovedSchemaAddresses_WithoutToken_Returns404()
     {
         // Arrange

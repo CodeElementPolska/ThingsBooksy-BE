@@ -71,7 +71,7 @@ public class ResourcesDatabaseNamesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-13")]
+    [Trait("AC", "016/AC-13")]
     public async Task ListResourcesDatabaseNames_AfterMigrations_ContainNoOldName()
     {
         // Act
@@ -87,7 +87,7 @@ public class ResourcesDatabaseNamesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-13")]
+    [Trait("AC", "016/AC-13")]
     public async Task ListResourcesDatabaseNames_AfterMigrations_ContainTheRenamedObjects()
     {
         // Act
@@ -107,7 +107,7 @@ public class ResourcesDatabaseNamesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-13")]
+    [Trait("AC", "016/AC-13")]
     public async Task ListResourcesIndexDefinitions_AfterMigrations_SchemaNameIndexKeepsUniqueSoftDeleteFilter()
     {
         // Arrange

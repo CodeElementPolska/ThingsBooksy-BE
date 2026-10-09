@@ -99,7 +99,7 @@ describe('SchemasPanelComponent', () => {
     const OLD_EMPTY_STATE = 'Create the first schema to define a resource' + ' type.';
     const NEW_EMPTY_STATE = 'Create the first schema to describe your resources.';
 
-    it('[AC-8] empty state reads "Create the first schema to describe your resources."', () => {
+    it('[016/AC-8] empty state reads "Create the first schema to describe your resources."', () => {
       const texts: string[] = [];
       for (const isOwner of [true, false]) {
         const f = TestBed.createComponent(SchemasPanelComponent);
@@ -113,7 +113,7 @@ describe('SchemasPanelComponent', () => {
       expect(texts.some((t) => t.includes(OLD_EMPTY_STATE))).toBe(false);
     });
 
-    it('[AC-8] add-resource buttons are labelled "Add resource to schema <name>"', () => {
+    it('[016/AC-8] add-resource buttons are labelled "Add resource to schema <name>"', () => {
       fixture.componentRef.setInput('schemas', MOCK_SCHEMAS);
       fixture.componentRef.setInput('isOwner', true);
       fixture.detectChanges();
@@ -125,7 +125,7 @@ describe('SchemasPanelComponent', () => {
       expect(labels).toEqual(['Add resource to schema Equipment', 'Add resource to schema Room']);
     });
 
-    it('[AC-8] add-resource buttons "Add resource to schema <name>" are not rendered for a non-owner', () => {
+    it('[016/AC-8] add-resource buttons "Add resource to schema <name>" are not rendered for a non-owner', () => {
       fixture.componentRef.setInput('schemas', MOCK_SCHEMAS);
       fixture.componentRef.setInput('isOwner', false);
       fixture.detectChanges();

@@ -64,7 +64,7 @@ public class ResourcesApiDescriptionTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-6")]
+    [Trait("AC", "016/AC-6")]
     public async Task GetApiDescription_ResourcesPathsAndModels_ContainNoOldName()
     {
         // Arrange — nothing to seed: the description is derived from the endpoints and models
@@ -100,7 +100,7 @@ public class ResourcesApiDescriptionTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-6")]
+    [Trait("AC", "016/AC-6")]
     public async Task GetApiDescription_ResourcesPathsAndModels_UseResourceSchemaNames()
     {
         // Act

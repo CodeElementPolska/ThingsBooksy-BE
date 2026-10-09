@@ -55,7 +55,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task CreateResourceSchema_AsOwner_Returns201WithLocationAndPersistsInDb()
     {
         // Arrange
@@ -102,7 +102,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceSchemas_AsOwner_Returns200WithEverySchemaOfTheGroup()
     {
         // Arrange — two schemas in the group, one in another group of the same owner
@@ -136,7 +136,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceSchema_AsOwner_Returns200WithPropertyDefinitionsFromDb()
     {
         // Arrange
@@ -174,7 +174,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task UpdateResourceSchema_AsOwner_Returns204AndUpdatesDb()
     {
         // Arrange
@@ -212,7 +212,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task DeleteResourceSchema_AsOwner_Returns204SoftDeletesAndPublishesEvent()
     {
         // Arrange
@@ -249,7 +249,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task CreateResourceInstance_WithResourceSchemaId_Returns201AndPersistsInDb()
     {
         // Arrange
@@ -298,7 +298,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceInstances_ByGroup_RowsCarryResourceSchemaId()
     {
         // Arrange — two schemas with one instance each
@@ -332,7 +332,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceInstances_FilteredByResourceSchemaId_Returns200WithOnlyThatSchemasInstances()
     {
         // Arrange — the filtered schema has two instances, another schema of the group has one
@@ -363,7 +363,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceInstances_FilteredByGroupAndResourceSchemaId_Returns200WithOnlyThatSchemasInstances()
     {
         // Arrange
@@ -394,7 +394,7 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
+    [Trait("AC", "016/AC-1")]
     public async Task GetResourceInstance_AsOwner_BodyCarriesResourceSchemaId()
     {
         // Arrange
@@ -432,8 +432,8 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-1")]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-1")]
+    [Trait("AC", "016/AC-7")]
     public async Task CreateResourceSchema_WithTakenName_Returns409WithSchemaNameTakenCode()
     {
         // Arrange
@@ -453,8 +453,8 @@ public class ResourceSchemaContractTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-1")]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-1")]
+    [Trait("AC", "016/AC-7")]
     public async Task UpdateResourceSchema_ToTakenName_Returns409WithSchemaNameTakenCode()
     {
         // Arrange

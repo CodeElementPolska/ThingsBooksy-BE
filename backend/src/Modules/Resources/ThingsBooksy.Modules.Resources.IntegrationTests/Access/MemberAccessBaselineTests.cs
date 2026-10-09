@@ -70,7 +70,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 1 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task CreateResourceSchema_AsMember_Returns403AndPersistsNothing()
     {
         // Arrange
@@ -89,7 +89,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 2 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceSchemas_AsMember_Returns200WithGroupSchemas()
     {
         // Arrange
@@ -108,7 +108,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Rows 3 and 4 -----------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceSchema_AsMember_ExistingReturns200AndMissingReturns404()
     {
         // Arrange
@@ -139,7 +139,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 5 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task UpdateResourceSchema_AsMember_Returns403AndLeavesSchemaUnchanged()
     {
         // Arrange
@@ -160,7 +160,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 6 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task UpdateResourceSchema_AsMemberWithMissingId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -178,7 +178,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 7 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task DeleteResourceSchema_AsMember_Returns403AndKeepsSchemaAndInstancesActive()
     {
         // Arrange
@@ -201,7 +201,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 8 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task DeleteResourceSchema_AsMemberWithMissingId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -220,7 +220,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 9 ---------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task CreateResourceInstance_AsMember_Returns403AndPersistsNothing()
     {
         // Arrange
@@ -240,7 +240,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 10 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task CreateResourceInstance_AsMemberWithMissingSchemaId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -258,7 +258,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 11 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceInstances_AsMemberFilteredBySchema_Returns200RowsCarryResourceSchemaId()
     {
         // Arrange
@@ -281,7 +281,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 12 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceInstances_AsMemberFilteredByGroupAndSchema_Returns200WithOnlyThatSchemasInstances()
     {
         // Arrange — a second schema of the same group with its own instance
@@ -303,7 +303,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 13 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceInstances_AsMemberFilteredByMissingSchema_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -319,7 +319,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 14 (DEC-3: intended) ----------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceInstances_AsMemberWithIncludeDeleted_Returns200IncludingSoftDeletedInstances()
     {
         // Arrange — one active and one soft-deleted instance of S
@@ -347,7 +347,7 @@ public class MemberAccessBaselineTests : IntegrationTestBase
     // Row 15 --------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-10")]
+    [Trait("AC", "016/AC-10")]
     public async Task GetResourceInstance_AsMember_Returns200BodyCarriesResourceSchemaId()
     {
         // Arrange

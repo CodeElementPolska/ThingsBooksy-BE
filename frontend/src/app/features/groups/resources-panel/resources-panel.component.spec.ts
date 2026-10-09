@@ -56,7 +56,7 @@ describe('ResourcesPanelComponent', () => {
   });
 
   describe('row rendering with schema name mapping', () => {
-    it('[AC-8] shows the column header "Schema" for the schema name column', () => {
+    it('[016/AC-8] shows the column header "Schema" for the schema name column', () => {
       fixture.componentRef.setInput('resources', mockResources);
       fixture.componentRef.setInput('schemas', mockSchemas);
       fixture.detectChanges();
@@ -68,7 +68,7 @@ describe('ResourcesPanelComponent', () => {
       expect(headers).not.toContain('Type');
     });
 
-    it('[AC-8] renders a table row for each resource and maps resourceSchemaId to schema name', () => {
+    it('[016/AC-8] renders a table row for each resource and maps resourceSchemaId to schema name', () => {
       fixture.componentRef.setInput('resources', mockResources);
       fixture.componentRef.setInput('schemas', mockSchemas);
       fixture.detectChanges();
@@ -85,7 +85,7 @@ describe('ResourcesPanelComponent', () => {
       expect(secondRowCells[1].textContent?.trim()).toBe('Rooms');
     });
 
-    it('[AC-8] renders "—" for schema when resourceSchemaId does not match any schema', () => {
+    it('[016/AC-8] renders "—" for schema when resourceSchemaId does not match any schema', () => {
       const resources: ResourceRowDto[] = [
         { id: 'res-x', resourceSchemaId: 'unknown-schema', name: 'Orphan' },
       ];

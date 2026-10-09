@@ -73,7 +73,7 @@ public class ResourcesUpgradeFromMainTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-9")]
+    [Trait("AC", "016/AC-9")]
     public async Task MigrateResourcesDatabase_FromLastMigrationOfMainWithData_KeepsEveryRow()
     {
         // Arrange — a separate empty database
@@ -208,7 +208,7 @@ public class ResourcesUpgradeFromMainTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-14")]
+    [Trait("AC", "016/AC-14")]
     public async Task MigrateResourcesDatabase_AfterAllMigrations_ModelHasNoPendingChanges()
     {
         // Arrange
@@ -238,7 +238,7 @@ public class ResourcesUpgradeFromMainTests : IntegrationTestBase
     /// on it and the model reports no pending change against it.
     /// </summary>
     [Fact]
-    [Trait("AC", "AC-14")]
+    [Trait("AC", "016/AC-14")]
     public async Task StartApplication_OnDatabaseAtLastMigrationOfMain_UpgradesAnswersAndHasNoPendingModelChanges()
     {
         // Arrange — a separate database at the last migration of main

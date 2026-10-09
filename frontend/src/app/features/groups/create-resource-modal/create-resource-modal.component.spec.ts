@@ -83,7 +83,7 @@ describe('CreateResourceModalComponent (story 016)', () => {
     submit!.click();
   }
 
-  it('[AC-8] submitting the form for a picked schema posts its id as resourceSchemaId to POST /resources/instances', async () => {
+  it('[016/AC-8] submitting the form for a picked schema posts its id as resourceSchemaId to POST /resources/instances', async () => {
     // Arrange — the modal is open without a preselected schema; the user picks "Room" and names the resource
     fixture.componentRef.setInput('groupId', GROUP_ID);
     fixture.componentRef.setInput('open', true);
@@ -112,7 +112,7 @@ describe('CreateResourceModalComponent (story 016)', () => {
     expect(created).toEqual([{ id: CREATED_ID, resourceSchemaId: ROOM_SCHEMA_ID, name: 'Meeting room 1' }]);
   });
 
-  it('[AC-8] submitting the form opened from "Add resource to schema <name>" posts the preselected schema as resourceSchemaId', async () => {
+  it('[016/AC-8] submitting the form opened from "Add resource to schema <name>" posts the preselected schema as resourceSchemaId', async () => {
     // Arrange — opened for the "Kayak" schema (the schemas-panel row action)
     fixture.componentRef.setInput('groupId', GROUP_ID);
     fixture.componentRef.setInput('preselectedSchemaId', KAYAK_SCHEMA_ID);

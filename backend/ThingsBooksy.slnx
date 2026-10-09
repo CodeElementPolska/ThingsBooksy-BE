@@ -15,6 +15,7 @@
     <Project Path="src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/ThingsBooksy.Modules.ManagementGroups.Core.csproj" />
     <Project Path="src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Migrations/ThingsBooksy.Modules.ManagementGroups.Migrations.csproj" />
     <Project Path="src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/ThingsBooksy.Modules.ManagementGroups.IntegrationTests.csproj" />
+    <Project Path="src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Tests.Unit/ThingsBooksy.Modules.ManagementGroups.Tests.Unit.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Users/">
     <Project Path="src/Modules/Users/ThingsBooksy.Modules.Users.Api/ThingsBooksy.Modules.Users.Api.csproj" />
@@ -26,5 +27,6 @@
     <Project Path="src/Shared/ThingsBooksy.Shared.Abstractions/ThingsBooksy.Shared.Abstractions.csproj" />
     <Project Path="src/Shared/ThingsBooksy.Shared.Infrastructure/ThingsBooksy.Shared.Infrastructure.csproj" />
     <Project Path="src/Shared/ThingsBooksy.Shared.IntegrationTests/ThingsBooksy.Shared.IntegrationTests.csproj" />
+    <Project Path="src/Shared/ThingsBooksy.Shared.Tests.Unit/ThingsBooksy.Shared.Tests.Unit.csproj" />
   </Folder>
 </Solution>

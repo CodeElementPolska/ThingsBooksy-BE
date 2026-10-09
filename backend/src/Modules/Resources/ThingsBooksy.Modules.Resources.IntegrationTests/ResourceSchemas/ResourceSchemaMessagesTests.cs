@@ -48,7 +48,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task UpdateResourceSchema_WithMissingId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -65,7 +65,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task DeleteResourceSchema_WithMissingId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -82,7 +82,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task CreateResourceInstance_WithMissingSchemaId_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -99,7 +99,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task GetResourceInstances_FilteredByMissingSchemaIdOnly_Returns400ResourceSchemaNotFound()
     {
         // Arrange
@@ -118,7 +118,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task CreateResourceSchema_AsNonOwner_Returns403OnlyOwnerMayCreateResourceSchema()
     {
         // Arrange
@@ -137,7 +137,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task UpdateResourceSchema_AsNonOwner_Returns403OnlyOwnerMayUpdateResourceSchema()
     {
         // Arrange
@@ -159,7 +159,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     }
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task DeleteResourceSchema_AsNonOwner_Returns403OnlyOwnerMayDeleteResourceSchema()
     {
         // Arrange
@@ -189,7 +189,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task CreateResourceSchema_WithEmptyName_Returns400ResourceSchemaNameCannotBeEmpty()
     {
         // Arrange
@@ -210,7 +210,7 @@ public class ResourceSchemaMessagesTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    [Trait("AC", "AC-7")]
+    [Trait("AC", "016/AC-7")]
     public async Task GetResourceInstances_WithoutGroupAndSchemaFilter_Returns400GroupOrSchemaRequired()
     {
         // Arrange

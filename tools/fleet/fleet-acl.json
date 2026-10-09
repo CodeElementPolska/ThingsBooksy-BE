@@ -170,6 +170,7 @@
         "runs",
         "generated",
         ".specify/memory",
+        ".specify/decisions",
         ".claude/conventions",
         "tools/fleet/README.md"
       ],
@@ -177,13 +178,19 @@
         "backend/src/Modules/*/ThingsBooksy.Modules.*.Core",
         "backend/src/Modules/*/ThingsBooksy.Modules.*.Api",
         "backend/src/Shared/ThingsBooksy.Shared.Abstractions",
+        "backend/src/Shared/ThingsBooksy.Shared.Infrastructure",
+        "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit",
+        "backend/src/Modules/*/ThingsBooksy.Modules.*.Tests.Unit",
         "backend/src/Bootstrapper",
         "backend/ThingsBooksy.slnx",
+        ".specify/decisions",
+        "specs/010-group-resources-management/contracts/shared-events.md",
         "runs/*/impl"
       ],
       "shell": [
         "dotnet build",
         "dotnet test backend/src/Modules/",
+        "dotnet test backend/src/Shared/",
         "dotnet format backend/ThingsBooksy.slnx",
         "node tools/fleet/skeleton-check.js",
         "node tools/fleet/validate.js",

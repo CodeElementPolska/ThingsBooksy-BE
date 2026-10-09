@@ -1,0 +1,97 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
+{
+    /// <inheritdoc />
+    public partial class ReliableIntegrationEvents : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AddColumn<int>(
+                name: "Attempts",
+                schema: "resources",
+                table: "Inbox",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "FailedAt",
+                schema: "resources",
+                table: "Inbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "LastError",
+                schema: "resources",
+                table: "Inbox",
+                type: "text",
+                nullable: true);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "NextAttemptAt",
+                schema: "resources",
+                table: "Inbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.CreateTable(
+                name: "group_copies",
+                schema: "resources",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false),
+                    Data = table.Column<string>(type: "jsonb", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_group_copies", x => x.Id);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Outbox_SentAt_CreatedAt",
+                schema: "resources",
+                table: "Outbox",
+                columns: new[] { "SentAt", "CreatedAt" });
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "group_copies",
+                schema: "resources");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Outbox_SentAt_CreatedAt",
+                schema: "resources",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "Attempts",
+                schema: "resources",
+                table: "Inbox");
+
+            migrationBuilder.DropColumn(
+                name: "FailedAt",
+                schema: "resources",
+                table: "Inbox");
+
+            migrationBuilder.DropColumn(
+                name: "LastError",
+                schema: "resources",
+                table: "Inbox");
+
+            migrationBuilder.DropColumn(
+                name: "NextAttemptAt",
+                schema: "resources",
+                table: "Inbox");
+        }
+    }
+}

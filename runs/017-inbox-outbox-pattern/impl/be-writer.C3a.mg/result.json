@@ -1,0 +1,97 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-mg-mv0t4a3f",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3a",
+    "inputs": [
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/plan.md", "sha256": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "specs/017-inbox-outbox-pattern/data-model.md", "sha256": "6b318e2bd59ee715d24c4aa28401dd5e20778014e21b071a55c28713633dd0e7"},
+      {"path": "specs/017-inbox-outbox-pattern/contracts/events.md", "sha256": "f7b6e8fd3047741a3408bca9fa9b90829b72d1c56d18500bb25f5e9383ca3712"},
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "56dc9672f7fd18c9d0aab4e592230ebf01139b3b743460cda33efd77eede7c1f"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl", "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T006", "T007"],
+  "tasks_remaining": ["T010"],
+  "files_changed": [
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Domain/ManagementGroup.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/ManagementGroupConfiguration.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ManagementGroupsDbContext.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ReadModels/UserReadModel.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/UserCopyConfiguration.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-W1",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "This run's scope is limited to T006 and T007. T003-T005 belong to the shared skeleton run (already present in the working tree), T008 belongs to the Resources run, T009 is CONDUCTOR, and T010 is DEVELOPER-ONLY (listed in tasks_remaining as developer-only).",
+      "bucket": "NO_ASK",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "evidence": "specs/017-inbox-outbox-pattern/tasks.md:21,48-62; prompt file be-writer-skeleton.mg.md (module ManagementGroups)"
+    },
+    {
+      "id": "ASM-W2",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "The new user copy keeps its final name: class UserReadModel : ReadModel<UserData> (internal sealed, private ctor, internal static Upsert(UserSignedUp)) in namespace ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels, table management_groups.user_copies, DbSet ManagementGroupsDbContext.UserCopies, configuration class UserCopyConfiguration.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": false, "visible_effect": true, "has_recommendation": true},
+      "default_chosen": "A temporary namespace instead of a temporary class name. The namespace, table and DbSet are designed to stay unchanged after T034. At T034 only the old Core.ReadModels.UserReadModel, its configuration and the UserReadModels DbSet are deleted. The DbContext and the configuration reference the new type through a 'UserCopy' using-alias while both classes exist.",
+      "rationale": "research.md R3 allows either a temporary namespace or a temporary name. The test designer seeds this type in T012 (Phase 4), before T034, and be-writer may not edit test projects. A name that stays stable through T034 avoids a forced rename of test code later. The table name follows the example in data-model.md.",
+      "consequence_if_wrong": "If the owner wants a different final name or a different table name, the class, the DbSet, the test seeding code and the migration (T010) have to be renamed together."
+    },
+    {
+      "id": "ASM-W3",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "Data is mapped as one jsonb column with EF Core 10 complex-type JSON mapping, ComplexProperty(x => x.Data, d => d.ToJson()). Verified against Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0-rc.2: the solution builds, and an integration host builds the ManagementGroupsDbContext model and runs MigrateAsync without an error (ManagementGroups IntegrationTests, IsGroupNameAvailable_AvailableName_ReturnsTrue passed). Materializing the positional record UserData from jsonb, and translating a Data.Email query, have not been exercised yet, because the table does not exist until T010. The owned-type ToJson fallback from R3 was not needed.",
+      "bucket": "NO_ASK",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "evidence": "specs/017-inbox-outbox-pattern/research.md:31 (preferred technique); local run of dotnet test on ThingsBooksy.Modules.ManagementGroups.IntegrationTests with filter IsGroupNameAvailable_AvailableName_ReturnsTrue = Passed 1/1. dotnet ef migrations has-pending-model-changes could not be run (outside the be-writer command ACL)."
+    },
+    {
+      "id": "ASM-W4",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "UserReadModel.Upsert builds the copy from the event's ReadModel fields: Id = UserId, Version = event.Version, Data = new UserData(event.Data.Email lower-cased). It does not use the legacy Email positional field. The factory is not called anywhere until T028, and today's publish site does not set Data yet.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Read e-mail from event.Data and lower-case it, as the old UserReadModel.Upsert does today",
+      "rationale": "data-model.md: 'E-mails are stored lower-cased as today (F-3)'. contracts/events.md makes Data the read-model content. T028 makes the publish site set Data.",
+      "consequence_if_wrong": "A one-line change in Upsert during T028."
+    },
+    {
+      "id": "ASM-W5",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "ManagementGroup.Version (long, private set) is mapped as a required column with HasDefaultValue(0L). Create and the mutation methods do not touch it yet; that is T031 behaviour.",
+      "bucket": "NO_ASK",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "evidence": "specs/017-inbox-outbox-pattern/tasks.md:51 ('It is not raised anywhere yet... required column, default 0'); data-model.md:51"
+    },
+    {
+      "id": "ASM-W6",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "skeleton-check reports 4 violations, all in Shared.Infrastructure files of the shared run (Messaging/Outbox/InboxMessage.cs, OutboxMessage.cs, OutboxOptions.cs, ReadModels/ReadModel.cs: 'outside skeleton scope'). None are in ManagementGroups files. T009 already expects the checker to reject files outside */DAL/ and gives the CONDUCTOR the job of recording the justification as a NOTE or a fleet defect. This run did not touch those files.",
+      "bucket": "NO_ASK",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "evidence": "node tools/fleet/skeleton-check.js --story 017-inbox-outbox-pattern: exit 3, '22 skeleton files, 4 violation(s)', all four under backend/src/Shared/ThingsBooksy.Shared.Infrastructure/; specs/017-inbox-outbox-pattern/tasks.md:54"
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "SKIPPED",
+    "format": "SKIPPED"
+  },
+  "schema_changes": "ADDITIVE"
+}

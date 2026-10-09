@@ -1,0 +1,118 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-shared-mv0szbbh",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3a",
+    "inputs": [
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/plan.md", "sha256": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "specs/017-inbox-outbox-pattern/data-model.md", "sha256": "6b318e2bd59ee715d24c4aa28401dd5e20778014e21b071a55c28713633dd0e7"},
+      {"path": "specs/017-inbox-outbox-pattern/contracts/events.md", "sha256": "f7b6e8fd3047741a3408bca9fa9b90829b72d1c56d18500bb25f5e9383ca3712"},
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "56dc9672f7fd18c9d0aab4e592230ebf01139b3b743460cda33efd77eede7c1f"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl", "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T003"],
+  "tasks_remaining": ["T004", "T005", "T006", "T007", "T008", "T009", "T010"],
+  "files_changed": [
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Messaging/IReadModelEvent.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/Users/UserData.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/Users/UserSignedUp.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupState.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupCreated.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupMemberAdded.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupMemberRemoved.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupDeleted.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/ReadModels/ReadModel.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxMessage.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxMessage.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxOptions.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-W1",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "T004 and T005 are fully written in the paths that tasks.md requires, but skeleton-check rejects every Shared.Infrastructure path as outside skeleton scope, so both are listed under tasks_remaining for the conductor's T009 note instead of under tasks_completed.",
+      "bucket": "NO_ASK",
+      "evidence": "skeleton-check exit 3: 13 skeleton files, 4 violations, all 'outside skeleton scope': SH.INF/Messaging/Outbox/InboxMessage.cs, OutboxMessage.cs, OutboxOptions.cs, SH.INF/ReadModels/ReadModel.cs. tasks.md T009 expects this: 'If the checker rejects files outside */DAL/, the conductor records the justification ... as a NOTE, or as a fleet defect'. tasks.md T004/T005 and research.md R3 fix these paths. The 4 Shared.Abstractions files passed.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "consequence_if_wrong": "If the conductor would rather have the files reverted, T007/T008 (ReadModel<TData> subclasses) and the migrations (T010) lose their base types. Recommendation: keep the files, record the T009 NOTE, then tick T004/T005."
+    },
+    {
+      "id": "ASM-W2",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "The new Data init member of all five events defaults to null!, and Version defaults to 1 on UserSignedUp only (as contracts/events.md states) and to 0 on the four group events.",
+      "bucket": "ASSUME",
+      "default_chosen": "UserSignedUp: Version = 1, Data = null!. GroupCreated, GroupMemberAdded, GroupMemberRemoved, GroupDeleted: Version = 0 (unset), Data = null!.",
+      "rationale": "Under the skeleton rule, existing publish sites must compile without changes and no data may be invented. T028 and T031 set real values at the publish sites. Only UserSignedUp has a stated default in the contract. Version 0 marks an unversioned event, which Apply (event.Version > copy.Version) never lets overwrite a copy.",
+      "consequence_if_wrong": "If a receiver uses Data before T028/T031 update the publish sites, it gets a NullReferenceException. Fix: give the property a different default, a one-line change per record.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W3",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "IReadModelEvent<TData>.ReadModelId is implemented explicitly on each event (UserId or GroupId), so it is not a public record member and does not show up in the serialized outbox payload.",
+      "bucket": "ASSUME",
+      "default_chosen": "Explicit interface implementation: Guid IReadModelEvent<X>.ReadModelId => UserId/GroupId.",
+      "rationale": "contracts/events.md lists only Version and Data as new fields. ReadModelId repeats the existing id, so the explicit implementation keeps the JSON shape additive with exactly those two fields.",
+      "consequence_if_wrong": "If a public ReadModelId is wanted, change it to a public property. That is a one-line change per record and needs no migration.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W4",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "OutboxOptions.MaxAttempts is int? and Backoff is TimeSpan[]?, both with no in-code defaults; the 5 attempts and the 1/2/4/8 s back-off come from appsettings (T027) and the processor's fallback (T026).",
+      "bucket": "ASSUME",
+      "default_chosen": "Nullable options with no initializer. This matches the existing nullable TimeSpan? options (StartDelay, Interval), whose fallbacks live in the processors.",
+      "rationale": "If a collection option has an initializer, the configuration binder appends the configured items to it, so 'backoff' would come out as 8 entries. Nullable types also match the file's existing style.",
+      "consequence_if_wrong": "T026 must apply the fallback (5 and [1,2,4,8] s) when the values are null. If it does not, retry would have no limit or no back-off.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W5",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "The (SentAt, CreatedAt) outbox index is declared with the EF [Index] attribute on OutboxMessage, because no module has an IEntityTypeConfiguration for OutboxMessage; the attribute applies to all three module DbContexts at once.",
+      "bucket": "NO_ASK",
+      "evidence": "A grep for OutboxMessage under backend/src finds only the DbSet declarations in UsersDbContext.cs:10, ManagementGroupsDbContext.cs:14 and ResourcesDbContext.cs:17 and the use in EfOutbox.cs, with no mapping class. data-model.md: 'Index: (SentAt, CreatedAt)'.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W6",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "ReadModel<TData>.Apply has its final public signature, but its body throws NotImplementedException naming T028 rather than containing the version rule.",
+      "bucket": "ASSUME",
+      "default_chosen": "Placeholder that throws, as T004 allows ('the body may be a placeholder until T028').",
+      "rationale": "The skeleton phase forbids domain methods with logic. A throwing body fails loudly if anything calls it early, while a silent no-op could hide a missing implementation. Nothing calls Apply yet.",
+      "consequence_if_wrong": "None for behaviour, because there are no callers. If skeleton tooling forbids NotImplementedException, replace it with an empty body.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W7",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "This run covers module Shared only, so T006 (MG.Core), T007 (MG.Core/DAL) and T008 (RES.Core/DAL) are left for the module writers, T009 for the conductor, and T010 is developer-only (migrations).",
+      "bucket": "NO_ASK",
+      "evidence": "The prompt says 'Phase C3a — skeleton for story 017-inbox-outbox-pattern, module Shared'. tasks.md marks T009 CONDUCTOR and T010 DEVELOPER-ONLY.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "SKIPPED",
+    "format": "SKIPPED"
+  },
+  "schema_changes": "ADDITIVE"
+}

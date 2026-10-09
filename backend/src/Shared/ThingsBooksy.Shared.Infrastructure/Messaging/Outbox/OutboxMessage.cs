@@ -1,7 +1,9 @@
 using System;
+using Microsoft.EntityFrameworkCore;
 
 namespace ThingsBooksy.Shared.Infrastructure.Messaging.Outbox;
 
+[Index(nameof(SentAt), nameof(CreatedAt))]
 public class OutboxMessage
 {
     public Guid Id { get; set; }

@@ -111,9 +111,21 @@ namespace ThingsBooksy.Modules.Users.Migrations.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FailedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("ProcessedAt")
                         .HasColumnType("timestamp without time zone");
@@ -161,6 +173,8 @@ namespace ThingsBooksy.Modules.Users.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SentAt", "CreatedAt");
 
                     b.ToTable("Outbox", "users");
                 });

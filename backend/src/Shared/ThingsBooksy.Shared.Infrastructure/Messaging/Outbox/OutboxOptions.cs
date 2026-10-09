@@ -10,4 +10,6 @@ public class OutboxOptions
     public TimeSpan? InboxCleanupInterval { get; set; }
     public TimeSpan? OutboxCleanupInterval { get; set; }
     public bool TransactionsDisabled { get; set; }
+    public int? MaxAttempts { get; set; }
+    public TimeSpan[]? Backoff { get; set; }
 }

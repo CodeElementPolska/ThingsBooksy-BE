@@ -14,6 +14,7 @@ internal class ManagementGroup
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
     public DateTime? DeletedAt { get; private set; }
+    public long Version { get; private set; }
 
     public bool IsDeleted => DeletedAt.HasValue;
 

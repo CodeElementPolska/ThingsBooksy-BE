@@ -1,0 +1,95 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-res-mv0t94v9",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3a",
+    "inputs": [
+      { "path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7" },
+      { "path": "specs/017-inbox-outbox-pattern/plan.md", "sha256": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e" },
+      { "path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5" },
+      { "path": "specs/017-inbox-outbox-pattern/data-model.md", "sha256": "6b318e2bd59ee715d24c4aa28401dd5e20778014e21b071a55c28713633dd0e7" },
+      { "path": "specs/017-inbox-outbox-pattern/contracts/events.md", "sha256": "f7b6e8fd3047741a3408bca9fa9b90829b72d1c56d18500bb25f5e9383ca3712" },
+      { "path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3" },
+      { "path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79" },
+      { "path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "56dc9672f7fd18c9d0aab4e592230ebf01139b3b743460cda33efd77eede7c1f" },
+      { "path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl", "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317" }
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T008"],
+  "tasks_remaining": ["T010"],
+  "files_changed": [
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ReadModels/GroupReadModel.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/Configurations/GroupCopyConfiguration.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ResourcesDbContext.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-W1",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "The Resources group copy has one factory, internal static Upsert(IReadModelEvent<GroupState>), instead of four overloads (one per group event).",
+      "bucket": "ASSUME",
+      "score": { "hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true },
+      "default_chosen": "Single Upsert(IReadModelEvent<GroupState>) that takes ReadModelId, Version and Data from any of GroupCreated, GroupMemberAdded, GroupMemberRemoved or GroupDeleted (all four implement IReadModelEvent<GroupState>).",
+      "rationale": "tasks.md T008 asks for Upsert(TEvent) for the four group events and data-model.md says the copy is created from any first event. All four events carry the full GroupState, so one factory over the shared interface covers them without duplication.",
+      "consequence_if_wrong": "Add typed overloads in DAL/ReadModels/GroupReadModel.cs. This is a one-file change with no schema impact."
+    },
+    {
+      "id": "ASM-W2",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "Naming follows the ManagementGroups skeleton. The class is GroupReadModel in namespace Core.DAL.ReadModels, the table is resources.group_copies, the DbSet is GroupCopies and the type alias is GroupCopy, so the old Core.ReadModels.GroupReadModel / GroupMemberReadModel keep compiling until T034.",
+      "bucket": "NO_ASK",
+      "score": { "hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true },
+      "evidence": "specs/017-inbox-outbox-pattern/tasks.md:53 (e.g. group_copies, temporary class name or namespace until T034); data-model.md:56; mirrors backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ReadModels/UserReadModel.cs and DAL/Configurations/UserCopyConfiguration.cs (user_copies, alias UserCopy)"
+    },
+    {
+      "id": "ASM-W3",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "Upsert stores the event's GroupState unchanged (no normalisation), unlike the MG user copy, which lower-cases the e-mail.",
+      "bucket": "ASSUME",
+      "score": { "hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true },
+      "default_chosen": "Data = @event.Data as published by ManagementGroups.",
+      "rationale": "GroupState holds only Guids and a bool, so there is nothing to normalise. The publisher is the source of truth for the snapshot (contracts/events.md).",
+      "consequence_if_wrong": "Adjust the factory body in GroupReadModel.cs during T032."
+    },
+    {
+      "id": "ASM-W4",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "Verified the R3 jsonb mapping: builder.ComplexProperty(x => x.Data, d => d.ToJson()) for the positional record GroupState (Guid, IReadOnlyList<Guid>, bool) builds a valid EF model on Npgsql 10.0.0-rc.2. Query translation of Data.MemberIds.Contains / Data.Deleted inside jsonb is NOT verified yet; that belongs to T033.",
+      "bucket": "NO_ASK",
+      "score": { "hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true },
+      "evidence": "dotnet test ThingsBooksy.Modules.Resources.IntegrationTests --filter UpdateResourceSchemaEndpointTests: 2 passed. The host starts and uses ResourcesDbContext, so the model with the complex JSON property was built without error. I could not run dotnet ef migrations has-pending-model-changes because the ACL denies it; the developer sees the new table when generating T010."
+    },
+    {
+      "id": "ASM-W5",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "T010 (one migration per module, including the new resources.group_copies table and the inbox/outbox columns) is developer-only and stays in tasks_remaining.",
+      "bucket": "NO_ASK",
+      "score": { "hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true },
+      "evidence": "specs/017-inbox-outbox-pattern/tasks.md:62 (T010 DEVELOPER-ONLY); prompt: migrations are run by the developer"
+    },
+    {
+      "id": "ASM-W6",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "skeleton-check reported 4 violations, all 'outside skeleton scope' and all in Shared.Infrastructure files from the shared skeleton run (T004/T005): Messaging/Outbox/InboxMessage.cs, OutboxMessage.cs, OutboxOptions.cs and ReadModels/ReadModel.cs. None is in a Resources file of this run. T009 says the conductor records the justification (shared data shapes, research.md R3/R4) or files a fleet defect.",
+      "bucket": "NO_ASK",
+      "score": { "hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true },
+      "evidence": "node tools/fleet/skeleton-check.js --story 017-inbox-outbox-pattern: 28 skeleton files, 4 violations (list above); specs/017-inbox-outbox-pattern/tasks.md:54 (T009)"
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "SKIPPED",
+    "format": "SKIPPED"
+  },
+  "schema_changes": "ADDITIVE"
+}

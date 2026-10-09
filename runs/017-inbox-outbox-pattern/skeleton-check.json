@@ -1,0 +1,54 @@
+{
+  "story": "017-inbox-outbox-pattern",
+  "base": "e529240b8a428483adf266d2e566ea7745134f6b",
+  "status": "VIOLATIONS",
+  "accepted": [
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/ManagementGroupConfiguration.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/UserCopyConfiguration.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ManagementGroupsDbContext.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ReadModels/UserReadModel.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Domain/ManagementGroup.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/Configurations/GroupCopyConfiguration.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ReadModels/GroupReadModel.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ResourcesDbContext.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupCreated.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupDeleted.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupMemberAdded.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupMemberRemoved.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupState.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/Users/UserData.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/Users/UserSignedUp.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Messaging/IReadModelEvent.cs",
+    "runs/017-inbox-outbox-pattern/baseline.json",
+    "runs/017-inbox-outbox-pattern/impl/be-writer.C3a.mg/result.json",
+    "runs/017-inbox-outbox-pattern/impl/be-writer.C3a.res/result.json",
+    "runs/017-inbox-outbox-pattern/impl/be-writer.C3a.shared/result.json",
+    "runs/017-inbox-outbox-pattern/journal.jsonl",
+    "runs/017-inbox-outbox-pattern/prompts/be-writer-skeleton.mg.json",
+    "runs/017-inbox-outbox-pattern/prompts/be-writer-skeleton.mg.md",
+    "runs/017-inbox-outbox-pattern/prompts/be-writer-skeleton.res.json",
+    "runs/017-inbox-outbox-pattern/prompts/be-writer-skeleton.res.md",
+    "runs/017-inbox-outbox-pattern/prompts/be-writer-skeleton.shared.json",
+    "runs/017-inbox-outbox-pattern/prompts/be-writer-skeleton.shared.md",
+    "runs/017-inbox-outbox-pattern/skeleton-check.json",
+    "runs/017-inbox-outbox-pattern/state.json"
+  ],
+  "violations": [
+    {
+      "file": "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxMessage.cs",
+      "reason": "outside skeleton scope"
+    },
+    {
+      "file": "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxMessage.cs",
+      "reason": "outside skeleton scope"
+    },
+    {
+      "file": "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxOptions.cs",
+      "reason": "outside skeleton scope"
+    },
+    {
+      "file": "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/ReadModels/ReadModel.cs",
+      "reason": "outside skeleton scope"
+    }
+  ]
+}

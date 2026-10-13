@@ -10,11 +10,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using Respawn;
 using Respawn.Graph;
 using Testcontainers.PostgreSql;
 using ThingsBooksy.Shared.Abstractions.Messaging;
+using ThingsBooksy.Shared.IntegrationTests.Logging;
 using ThingsBooksy.Shared.IntegrationTests.Messaging;
 using Xunit;
 
@@ -29,6 +31,9 @@ public class ThingsBooksyWebAppFactory : WebApplicationFactory<Program>, IAsyncL
 
     private Respawner _respawner = null!;
 
+    /// <summary>Connection string of the shared test database (Testcontainers PostgreSQL).</summary>
+    public string ConnectionString => _postgres.GetConnectionString();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseContentRoot(AppDomain.CurrentDomain.BaseDirectory);
@@ -42,10 +47,52 @@ public class ThingsBooksyWebAppFactory : WebApplicationFactory<Program>, IAsyncL
                 ["logger:file:enabled"] = "false",
                 ["managementgroups:module:enabled"] = "true",
                 ["resources:module:enabled"] = "true",
+                // Story 017, AC-10 / T011(a): the integration-test host runs with reliable delivery on.
+                ["outbox:enabled"] = "true",
             });
         });
 
-        builder.ConfigureTestServices(DecorateMessageBrokerWithRecorder);
+        builder.ConfigureTestServices(services =>
+        {
+            DecorateMessageBrokerWithRecorder(services);
+            AddLogCapture(services);
+        });
+    }
+
+    /// <summary>
+    /// Log events written by the application under test (story 017, AC-6), captured by
+    /// <see cref="CapturingLoggerFactory"/>.
+    /// </summary>
+    public CapturedLogs CapturedLogs => Services.GetRequiredService<CapturedLogs>();
+
+    /// <summary>
+    /// Puts <see cref="CapturingLoggerFactory"/> around the host's own <see cref="ILoggerFactory"/>
+    /// (same lifetime), so every application log event is also recorded in <see cref="CapturedLogs"/>.
+    /// </summary>
+    private static void AddLogCapture(IServiceCollection services)
+    {
+        services.AddSingleton<CapturedLogs>();
+
+        var original = services.LastOrDefault(d => d.ServiceType == typeof(ILoggerFactory) && !d.IsKeyedService);
+        if (original is null)
+            return;
+
+        services.RemoveAll<ILoggerFactory>();
+        services.Add(new ServiceDescriptor(
+            typeof(ILoggerFactory),
+            sp => new CapturingLoggerFactory(CreateInner<ILoggerFactory>(sp, original), sp.GetRequiredService<CapturedLogs>()),
+            original.Lifetime));
+    }
+
+    private static T CreateInner<T>(IServiceProvider sp, ServiceDescriptor original) where T : class
+    {
+        if (original.ImplementationInstance is T instance)
+            return instance;
+
+        if (original.ImplementationFactory is not null)
+            return (T)original.ImplementationFactory(sp);
+
+        return (T)ActivatorUtilities.CreateInstance(sp, original.ImplementationType!);
     }
 
     /// <summary>

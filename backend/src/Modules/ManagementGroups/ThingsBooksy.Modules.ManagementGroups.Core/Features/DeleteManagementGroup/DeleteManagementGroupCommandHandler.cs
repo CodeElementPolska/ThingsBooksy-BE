@@ -27,7 +27,7 @@ internal sealed class DeleteManagementGroupCommandHandler : ICommandHandler<Dele
 
     public async Task HandleAsync(DeleteManagementGroupCommand command, CancellationToken cancellationToken = default)
     {
-        var group = await _provider.GetByIdAsync(command.GroupId, cancellationToken)
+        var group = await _provider.GetGroupWithMembersAsync(command.GroupId, cancellationToken)
             ?? throw new ManagementGroupsDomainException($"Management group '{command.GroupId}' was not found.");
 
         if (group.OwnerId != command.RequesterId)
@@ -35,6 +35,8 @@ internal sealed class DeleteManagementGroupCommandHandler : ICommandHandler<Dele
 
         group.Delete(_clock.CurrentDate());
         await _provider.SaveChangesAsync(cancellationToken);
-        await _messageBroker.PublishAsync(new GroupDeleted(command.GroupId), cancellationToken);
+        await _messageBroker.PublishAsync(
+            new GroupDeleted(command.GroupId) { Version = group.Version, Data = group.ToState() },
+            cancellationToken);
     }
 }

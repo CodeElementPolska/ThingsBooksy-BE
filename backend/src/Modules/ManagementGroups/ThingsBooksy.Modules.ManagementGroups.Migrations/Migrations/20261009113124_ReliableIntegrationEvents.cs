@@ -79,7 +79,7 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
             migrationBuilder.DropTable(
                 name: "user_copies",
                 schema: "management_groups");
-            
+
             migrationBuilder.DropIndex(
                 name: "IX_Outbox_SentAt_CreatedAt",
                 schema: "management_groups",

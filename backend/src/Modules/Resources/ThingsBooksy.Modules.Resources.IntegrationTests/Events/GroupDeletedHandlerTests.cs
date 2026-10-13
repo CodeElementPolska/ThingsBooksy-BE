@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Net;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,25 +16,31 @@ namespace ThingsBooksy.Modules.Resources.IntegrationTests.Events;
 /// <summary>
 /// Integration tests for GroupDeletedHandler (T071).
 ///
-/// Verifies that the handler is idempotent: publishing a GroupDeleted event a second time
-/// for a group that was already cleaned up must not throw and must not alter row counts.
+/// Verifies that the handler is idempotent: handling a GroupDeleted event a second time for a group
+/// that was already cleaned up must not throw and must not alter any row.
 ///
-/// The handler is invoked directly via DI (IEventHandler&lt;GroupDeleted&gt;) because the
-/// ManagementGroups HTTP endpoint cannot be called twice for the same group — the group
-/// is already gone after the first delete. Direct DI invocation bypasses the async
-/// background channel and executes synchronously within the test, making the assertion
-/// deterministic without polling.
+/// Story 017 (FR-007, FR-009, ASM-19): the event carries the group's version and resulting state
+/// (Deleted = true); the Resources group copy (ReadModel&lt;GroupState&gt;) is kept and marked deleted
+/// instead of disappearing (AC-14), and the cascade (hard-delete schemas, soft-delete instances) is
+/// applied once however often the event is handled (AC-4).
+///
+/// The handler is invoked directly via DI (IEventHandler&lt;GroupDeleted&gt;), so the redelivery is
+/// deterministic and does not depend on background delivery. Arrange seeds through EF.
 /// </summary>
 [Collection("IntegrationTestCollection")]
 public class GroupDeletedHandlerTests : IntegrationTestBase
 {
     private readonly ResourcesUserFactory _users;
     private readonly ResourcesGroupReadModelFactory _groups;
+    private readonly ResourcesResourceSchemaFactory _schemas;
+    private readonly ResourcesResourceInstanceFactory _instances;
 
     public GroupDeletedHandlerTests(ThingsBooksyWebAppFactory factory) : base(factory)
     {
         _users = new ResourcesUserFactory(factory);
         _groups = new ResourcesGroupReadModelFactory(factory);
+        _schemas = new ResourcesResourceSchemaFactory(factory);
+        _instances = new ResourcesResourceInstanceFactory(factory);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -43,89 +48,84 @@ public class GroupDeletedHandlerTests : IntegrationTestBase
     // -----------------------------------------------------------------------------------------
 
     [Fact]
+    [Trait("AC", "AC-4")]
+    [Trait("AC", "AC-14")]
     public async Task GroupDeletedHandler_RedeliveredEvent_IsNoOp()
     {
-        // Arrange — seed via HTTP to exercise the full creation pipeline
+        // Arrange — group copy (version 1), 2 schemas and 5 instances seeded through EF
         var owner = await _users.CreateUserAsync("gdh_idempotent_owner@test.com");
-        var client = new ResourcesTestClient(Factory, owner);
+        var group = await _groups.CreateGroupReadModelAsync(owner.UserId);
+        var groupId = group.Id;
 
-        // Create a group through ManagementGroups HTTP endpoint so the GroupReadModel is populated
-        // in the Resources schema via the GroupCreatedHandler (async). Poll until available.
-        var groupId = await client.CreateGroupAndGetIdAsync("GroupDeletedHandler Idempotency Group");
-        var groupModelReady = await WaitUntilAsync(() => client.GroupReadModelExistsAsync(groupId));
-        Assert.True(groupModelReady, "Pre-condition: GroupReadModel was not populated after group creation.");
+        var schema1 = await _schemas.CreateResourceSchemaAsync(groupId, owner.UserId, "HandlerType1");
+        var schema2 = await _schemas.CreateResourceSchemaAsync(groupId, owner.UserId, "HandlerType2");
+        await _instances.CreateResourceInstanceAsync(schema1, owner.UserId, "HandlerInst1");
+        await _instances.CreateResourceInstanceAsync(schema1, owner.UserId, "HandlerInst2");
+        await _instances.CreateResourceInstanceAsync(schema1, owner.UserId, "HandlerInst3");
+        await _instances.CreateResourceInstanceAsync(schema2, owner.UserId, "HandlerInst4");
+        await _instances.CreateResourceInstanceAsync(schema2, owner.UserId, "HandlerInst5");
 
-        // Create 2 resource schemas and 5 instances through the Resources HTTP API
-        var typeId1 = await client.CreateResourceSchemaAndGetIdAsync(groupId, "HandlerType1");
-        var typeId2 = await client.CreateResourceSchemaAndGetIdAsync(groupId, "HandlerType2");
+        var groupDeletedEvent = new GroupDeleted(groupId)
+        {
+            Version = group.Version + 1,
+            Data = new GroupState(owner.UserId, Array.Empty<Guid>(), true),
+        };
 
-        await client.CreateResourceInstanceAndGetIdAsync(typeId1, "HandlerInst1");
-        await client.CreateResourceInstanceAndGetIdAsync(typeId1, "HandlerInst2");
-        await client.CreateResourceInstanceAndGetIdAsync(typeId1, "HandlerInst3");
-        await client.CreateResourceInstanceAndGetIdAsync(typeId2, "HandlerInst4");
-        await client.CreateResourceInstanceAndGetIdAsync(typeId2, "HandlerInst5");
-
-        var groupDeletedEvent = new GroupDeleted(groupId);
-
-        // Act — first invocation: clean up types, soft-delete instances, remove GroupReadModel
+        // Act — first handling: clean up schemas, soft-delete instances, mark the copy deleted
         await InvokeHandlerAsync(groupDeletedEvent);
 
-        // Assert after first invocation
+        // Assert after the first handling
+        DateTime?[] deletedAtAfterFirst;
         using (var scope = CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ResourcesDbContext>();
 
-            var groupReadModel = await db.GroupReadModels
-                .FirstOrDefaultAsync(g => g.Id == groupId);
-            Assert.Null(groupReadModel);
+            var copy = await db.GroupCopies.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId);
+            Assert.NotNull(copy);
+            Assert.True(copy.Data.Deleted, "The group copy must be kept and marked deleted.");
+            Assert.Equal(group.Version + 1, copy.Version);
 
-            var types = await db.ResourceSchemas
+            var schemas = await db.ResourceSchemas
                 .IgnoreQueryFilters()
                 .Where(t => t.GroupId == groupId)
                 .ToListAsync();
-            Assert.Empty(types);
+            Assert.Empty(schemas);
 
             var instances = await db.ResourceInstances
                 .IgnoreQueryFilters()
                 .Where(i => i.GroupId == groupId)
+                .OrderBy(i => i.Id)
                 .ToListAsync();
             Assert.Equal(5, instances.Count);
             Assert.All(instances, i => Assert.NotNull(i.DeletedAt));
+            deletedAtAfterFirst = instances.Select(i => i.DeletedAt).ToArray();
         }
 
-        // Capture row counts before second invocation to confirm idempotency
-        int instanceCountBefore;
-        using (var scope = CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<ResourcesDbContext>();
-            instanceCountBefore = await db.ResourceInstances
-                .IgnoreQueryFilters()
-                .CountAsync(i => i.GroupId == groupId);
-        }
-
-        // Act — second invocation with the same event (redelivery simulation)
-        // Must not throw — all three operations are no-ops when data is already gone
+        // Act — second handling of the same event (redelivery)
         var exception = await Record.ExceptionAsync(() => InvokeHandlerAsync(groupDeletedEvent));
         Assert.Null(exception);
 
-        // Assert — row counts are unchanged (handler was a true no-op)
+        // Assert — nothing changed (the handler was a true no-op)
         using (var scope = CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ResourcesDbContext>();
 
-            var instanceCountAfter = await db.ResourceInstances
+            var instances = await db.ResourceInstances
                 .IgnoreQueryFilters()
-                .CountAsync(i => i.GroupId == groupId);
-            Assert.Equal(instanceCountBefore, instanceCountAfter);
+                .Where(i => i.GroupId == groupId)
+                .OrderBy(i => i.Id)
+                .ToListAsync();
+            Assert.Equal(deletedAtAfterFirst, instances.Select(i => i.DeletedAt).ToArray());
 
-            var typeCount = await db.ResourceSchemas
+            var schemaCount = await db.ResourceSchemas
                 .IgnoreQueryFilters()
                 .CountAsync(t => t.GroupId == groupId);
-            Assert.Equal(0, typeCount);
+            Assert.Equal(0, schemaCount);
 
-            var groupReadModel = await db.GroupReadModels
-                .FirstOrDefaultAsync(g => g.Id == groupId);
-            Assert.Null(groupReadModel);
+            var copy = await db.GroupCopies.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId);
+            Assert.NotNull(copy);
+            Assert.True(copy.Data.Deleted);
+            Assert.Equal(group.Version + 1, copy.Version);
         }
     }
 
@@ -139,25 +139,5 @@ public class GroupDeletedHandlerTests : IntegrationTestBase
         scope.ServiceProvider.GetRequiredService<ContextAccessor>().Context = Context.Empty;
         var handler = scope.ServiceProvider.GetRequiredService<IEventHandler<GroupDeleted>>();
         await handler.HandleAsync(@event);
-    }
-
-    // -----------------------------------------------------------------------------------------
-    // Polling helper — retries the condition every 100 ms for up to 6 seconds
-    // -----------------------------------------------------------------------------------------
-
-    private static async Task<bool> WaitUntilAsync(
-        Func<Task<bool>> condition,
-        int maxAttempts = 60,
-        int intervalMs = 100)
-    {
-        for (var i = 0; i < maxAttempts; i++)
-        {
-            if (await condition())
-                return true;
-
-            await Task.Delay(intervalMs);
-        }
-
-        return false;
     }
 }

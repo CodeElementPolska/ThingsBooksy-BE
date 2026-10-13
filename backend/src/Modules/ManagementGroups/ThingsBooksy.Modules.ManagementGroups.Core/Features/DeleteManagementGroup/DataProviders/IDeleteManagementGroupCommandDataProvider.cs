@@ -8,6 +8,6 @@ namespace ThingsBooksy.Modules.ManagementGroups.Core.Features.DeleteManagementGr
 
 internal interface IDeleteManagementGroupCommandDataProvider : IDataProvider
 {
-    Task<ManagementGroup?> GetByIdAsync(Guid groupId, CancellationToken ct);
+    Task<ManagementGroup?> GetGroupWithMembersAsync(Guid groupId, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
 }

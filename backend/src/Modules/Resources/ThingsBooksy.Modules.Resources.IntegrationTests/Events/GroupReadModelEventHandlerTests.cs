@@ -1,23 +1,26 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using ThingsBooksy.Modules.Resources.IntegrationTests.Clients;
 using ThingsBooksy.Shared.IntegrationTests;
+using ThingsBooksy.Shared.IntegrationTests.Waiting;
 using Xunit;
 
 namespace ThingsBooksy.Modules.Resources.IntegrationTests.Events;
 
 /// <summary>
-/// Verifies that the four Resources event handlers correctly populate and clean up read-model
-/// tables in response to ManagementGroups integration events (T009–T029 foundation).
+/// Verifies that the four Resources event handlers keep the Resources group copy in step with
+/// ManagementGroups integration events (T009–T029 foundation).
+///
+/// Story 017 (FR-007..FR-009, ASM-19): the copy is one ReadModel&lt;GroupState&gt; per group (Id,
+/// Version, Data { OwnerId, MemberIds, Deleted }). Membership lives in MemberIds; a deleted group keeps
+/// its copy marked Deleted (AC-14) instead of losing it.
 ///
 /// Events flow through ManagementGroups HTTP endpoints → ManagementGroups command handlers →
-/// IMessageBroker.PublishAsync → AsyncDispatcherJob (in-process background Channel) →
-/// Resources event handlers → ResourcesDbContext.
-///
-/// Because dispatch is asynchronous, assertions poll every 100 ms for up to 3 seconds
-/// before failing.
+/// background delivery → Resources event handlers → ResourcesDbContext, so assertions poll with
+/// the shared <see cref="Eventually"/> helper.
 /// </summary>
 [Collection("IntegrationTestCollection")]
 public class GroupReadModelEventHandlerTests : IntegrationTestBase
@@ -30,7 +33,7 @@ public class GroupReadModelEventHandlerTests : IntegrationTestBase
     }
 
     // -----------------------------------------------------------------------------------------
-    // T009-T014 — GroupCreatedHandler: GroupCreated → GroupReadModel upserted
+    // T009-T014 — GroupCreatedHandler: GroupCreated → group copy created
     // -----------------------------------------------------------------------------------------
 
     [Fact]
@@ -49,22 +52,23 @@ public class GroupReadModelEventHandlerTests : IntegrationTestBase
         var groupId = result.Id;
         Assert.NotEqual(Guid.Empty, groupId);
 
-        // Assert — GroupCreatedHandler must insert GroupReadModel with matching OwnerId
-        var populated = await WaitUntilAsync(() => client.GroupReadModelExistsAsync(groupId));
+        // Assert — GroupCreatedHandler must create the group copy with matching OwnerId
+        var populated = await Eventually.WaitUntilAsync(() => client.GroupCopyExistsAsync(groupId));
         Assert.True(populated,
-            "Resources.GroupReadModel was not populated after group creation — GroupCreated event was not published or handled.");
+            "The Resources group copy was not created after group creation — GroupCreated event was not published or handled.");
 
-        var readModel = await client.GetGroupReadModelFromDbAsync(groupId);
-        Assert.NotNull(readModel);
-        Assert.Equal(groupId, readModel.Id);
-        Assert.Equal(owner.UserId, readModel.OwnerId);
+        var copy = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(copy);
+        Assert.Equal(groupId, copy.Id);
+        Assert.Equal(owner.UserId, copy.Data.OwnerId);
+        Assert.Empty(copy.Data.MemberIds);
+        Assert.False(copy.Data.Deleted);
     }
 
     [Fact]
     public async Task CreateGroup_GroupReadModelContainsCorrectOwnerId()
     {
         // Arrange — verifies GroupCreatedHandler stores the correct OwnerId, not just the GroupId.
-        // This covers the handler's data-mapping path independently of the happy-path test.
         var owner1 = await _users.CreateUserAsync("groupcreated_owner1@test.com");
         var owner2 = await _users.CreateUserAsync("groupcreated_owner2@test.com");
         var client1 = new ResourcesTestClient(Factory, owner1);
@@ -74,52 +78,57 @@ public class GroupReadModelEventHandlerTests : IntegrationTestBase
         var groupId1 = await client1.CreateGroupAndGetIdAsync("Resources Owner1 Group");
         var groupId2 = await client2.CreateGroupAndGetIdAsync("Resources Owner2 Group");
 
-        // Assert — each GroupReadModel carries the correct OwnerId
-        var populated1 = await WaitUntilAsync(() => client1.GroupReadModelExistsAsync(groupId1));
-        Assert.True(populated1, "GroupReadModel for owner1 was not populated.");
+        // Assert — each group copy carries the correct OwnerId
+        var populated1 = await Eventually.WaitUntilAsync(() => client1.GroupCopyExistsAsync(groupId1));
+        Assert.True(populated1, "The group copy for owner1 was not created.");
 
-        var populated2 = await WaitUntilAsync(() => client1.GroupReadModelExistsAsync(groupId2));
-        Assert.True(populated2, "GroupReadModel for owner2 was not populated.");
+        var populated2 = await Eventually.WaitUntilAsync(() => client1.GroupCopyExistsAsync(groupId2));
+        Assert.True(populated2, "The group copy for owner2 was not created.");
 
-        var readModel1 = await client1.GetGroupReadModelFromDbAsync(groupId1);
-        var readModel2 = await client1.GetGroupReadModelFromDbAsync(groupId2);
+        var copy1 = await client1.GetGroupCopyFromDbAsync(groupId1);
+        var copy2 = await client1.GetGroupCopyFromDbAsync(groupId2);
 
-        Assert.NotNull(readModel1);
-        Assert.Equal(owner1.UserId, readModel1.OwnerId);
+        Assert.NotNull(copy1);
+        Assert.Equal(owner1.UserId, copy1.Data.OwnerId);
 
-        Assert.NotNull(readModel2);
-        Assert.Equal(owner2.UserId, readModel2.OwnerId);
+        Assert.NotNull(copy2);
+        Assert.Equal(owner2.UserId, copy2.Data.OwnerId);
     }
 
     // -----------------------------------------------------------------------------------------
-    // T015-T019 — GroupDeletedHandler: GroupDeleted → GroupReadModel removed
+    // T015-T019 — GroupDeletedHandler: GroupDeleted → group copy marked deleted (kept, AC-14)
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task DeleteGroup_WhenGroupReadModelAbsent_HandlesGracefully()
+    [Trait("AC", "AC-14")]
+    public async Task DeleteGroup_AfterGroupCreated_MarksGroupCopyDeletedAndKeepsIt()
     {
-        // Arrange — verify GroupDeletedHandler is idempotent when no read-model row exists.
-        // We delete a group that was never created in Resources schema (simulate missed
-        // GroupCreated event). The handler must not throw.
+        // Arrange
         var owner = await _users.CreateUserAsync("groupdeleted_absent_owner@test.com");
         var client = new ResourcesTestClient(Factory, owner);
 
-        // Create and delete the group so GroupDeleted fires; handler finds no row but must not crash.
         var groupId = await client.CreateGroupAndGetIdAsync("Resources GroupDeleted Absent");
-        var rowCreated = await WaitUntilAsync(() => client.GroupReadModelExistsAsync(groupId));
-        Assert.True(rowCreated, "Pre-condition failed: GroupReadModel not populated.");
+        var rowCreated = await Eventually.WaitUntilAsync(() => client.GroupCopyExistsAsync(groupId));
+        Assert.True(rowCreated, "Pre-condition failed: the group copy was not created.");
+        var created = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(created);
 
         // Act
         var deleteResponse = await client.DeleteGroupAsync(groupId);
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-        // Assert — row removed, no error propagated
-        var removed = await WaitUntilAsync(() => client.GroupReadModelAbsentAsync(groupId));
-        Assert.True(removed, "GroupReadModel should be absent after group deletion.");
+        // Assert — the copy stays, marked deleted, with a higher version (story 017: a late
+        // "group created" must never make the group usable again)
+        var deleted = await Eventually.WaitUntilAsync(() => client.GroupCopyDeletedAsync(groupId));
+        Assert.True(deleted, "The group copy should be marked deleted after group deletion.");
+
+        var copy = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(copy);
+        Assert.True(copy.Version > created.Version, $"Expected a version above {created.Version}, got {copy.Version}.");
     }
 
     // -----------------------------------------------------------------------------------------
-    // T020-T024 — GroupMemberAddedHandler: GroupMemberAdded → GroupMemberReadModel inserted
+    // T020-T024 — GroupMemberAddedHandler: GroupMemberAdded → member in the group copy
     // -----------------------------------------------------------------------------------------
 
     [Fact]
@@ -136,22 +145,21 @@ public class GroupReadModelEventHandlerTests : IntegrationTestBase
         var addResponse = await client.AddMemberAsync(groupId, member.Email);
         Assert.Equal(HttpStatusCode.Created, addResponse.StatusCode);
 
-        // Assert — GroupMemberAddedHandler must insert GroupMemberReadModel
-        var populated = await WaitUntilAsync(
-            () => client.GroupMemberReadModelExistsAsync(groupId, member.UserId));
+        // Assert — GroupMemberAddedHandler must put the member into the group copy
+        var populated = await Eventually.WaitUntilAsync(() => client.GroupCopyHasMemberAsync(groupId, member.UserId));
         Assert.True(populated,
-            "Resources.GroupMemberReadModel was not populated after AddMember — GroupMemberAdded event was not published or handled.");
+            "The member is not in the Resources group copy after AddMember — GroupMemberAdded event was not published or handled.");
 
-        var readModel = await client.GetGroupMemberReadModelFromDbAsync(groupId, member.UserId);
-        Assert.NotNull(readModel);
-        Assert.Equal(groupId, readModel.GroupId);
-        Assert.Equal(member.UserId, readModel.UserId);
+        var copy = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(copy);
+        Assert.Equal(owner.UserId, copy.Data.OwnerId);
+        Assert.Equal(new[] { member.UserId }, copy.Data.MemberIds.ToArray());
     }
 
     [Fact]
     public async Task AddMember_SameMemberAddedTwice_DoesNotInsertDuplicateRow()
     {
-        // Arrange — GroupMemberAddedHandler must be idempotent (skips insert when row exists)
+        // Arrange — the member must appear once in the copy
         var owner = await _users.CreateUserAsync("membadded_idempotent_owner@test.com");
         var member = await _users.CreateUserAsync("membadded_idempotent_member@test.com");
         var client = new ResourcesTestClient(Factory, owner);
@@ -162,19 +170,20 @@ public class GroupReadModelEventHandlerTests : IntegrationTestBase
         var firstAdd = await client.AddMemberAsync(groupId, member.Email);
         Assert.Equal(HttpStatusCode.Created, firstAdd.StatusCode);
 
-        var firstRow = await WaitUntilAsync(
-            () => client.GroupMemberReadModelExistsAsync(groupId, member.UserId));
-        Assert.True(firstRow, "Pre-condition: GroupMemberReadModel not inserted after first add.");
+        var firstRow = await Eventually.WaitUntilAsync(() => client.GroupCopyHasMemberAsync(groupId, member.UserId));
+        Assert.True(firstRow, "Pre-condition: the member did not reach the group copy after the first add.");
 
-        // Act — ManagementGroups enforces its own uniqueness (second add returns 409), but the
-        // Resources handler must remain idempotent regardless. We verify by checking exactly one row.
-        var rows = await client.GetGroupMemberReadModelsFromDbAsync(groupId);
-        Assert.Single(rows);
-        Assert.Equal(member.UserId, rows[0].UserId);
+        // Act — ManagementGroups enforces its own uniqueness (second add returns 409)
+        await client.AddMemberAsync(groupId, member.Email);
+
+        // Assert — the member is listed exactly once
+        var copy = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(copy);
+        Assert.Single(copy.Data.MemberIds, id => id == member.UserId);
     }
 
     // -----------------------------------------------------------------------------------------
-    // T025-T029 — GroupMemberRemovedHandler: GroupMemberRemoved → GroupMemberReadModel deleted
+    // T025-T029 — GroupMemberRemovedHandler: GroupMemberRemoved → member out of the group copy
     // -----------------------------------------------------------------------------------------
 
     [Fact]
@@ -188,73 +197,48 @@ public class GroupReadModelEventHandlerTests : IntegrationTestBase
         var groupId = await client.CreateGroupAndGetIdAsync("Resources MemberRemoved Happy Path");
         await client.AddMemberAsync(groupId, member.Email);
 
-        // Pre-condition: GroupMemberReadModel must be present before we test removal
-        var rowCreated = await WaitUntilAsync(
-            () => client.GroupMemberReadModelExistsAsync(groupId, member.UserId));
-        Assert.True(rowCreated,
-            "Pre-condition failed: Resources.GroupMemberReadModel was not populated after AddMember.");
+        var rowCreated = await Eventually.WaitUntilAsync(() => client.GroupCopyHasMemberAsync(groupId, member.UserId));
+        Assert.True(rowCreated, "Pre-condition failed: the member did not reach the group copy after AddMember.");
 
         // Act
         var removeResponse = await client.RemoveMemberAsync(groupId, member.UserId);
         Assert.Equal(HttpStatusCode.NoContent, removeResponse.StatusCode);
 
-        // Assert — GroupMemberRemovedHandler must delete the GroupMemberReadModel row
-        var removed = await WaitUntilAsync(
-            () => client.GroupMemberReadModelAbsentAsync(groupId, member.UserId));
+        // Assert — GroupMemberRemovedHandler must take the member out of the copy; the group copy stays
+        var removed = await Eventually.WaitUntilAsync(() => client.GroupCopyLacksMemberAsync(groupId, member.UserId));
         Assert.True(removed,
-            "Resources.GroupMemberReadModel was not removed after RemoveMember — GroupMemberRemoved event was not published or handled.");
+            "The member is still in the Resources group copy after RemoveMember — GroupMemberRemoved event was not published or handled.");
 
-        var readModel = await client.GetGroupMemberReadModelFromDbAsync(groupId, member.UserId);
-        Assert.Null(readModel);
+        var copy = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(copy);
+        Assert.DoesNotContain(member.UserId, copy.Data.MemberIds);
+        Assert.False(copy.Data.Deleted);
     }
 
     [Fact]
     public async Task RemoveMember_WhenMemberReadModelAbsent_HandlesGracefully()
     {
-        // Arrange — GroupMemberRemovedHandler must be idempotent: if the row is already absent
-        // (e.g., missed GroupMemberAdded event), the handler returns without error.
+        // Arrange — after the removal is applied, the copy simply lists no such member
         var owner = await _users.CreateUserAsync("membremoved_absent_owner@test.com");
         var member = await _users.CreateUserAsync("membremoved_absent_member@test.com");
         var client = new ResourcesTestClient(Factory, owner);
 
         var groupId = await client.CreateGroupAndGetIdAsync("Resources MemberRemoved Absent");
 
-        // Add then remove so GroupMemberRemoved fires; handler finds no row on second removal attempt.
         await client.AddMemberAsync(groupId, member.Email);
-        var rowCreated = await WaitUntilAsync(
-            () => client.GroupMemberReadModelExistsAsync(groupId, member.UserId));
-        Assert.True(rowCreated, "Pre-condition: GroupMemberReadModel not populated.");
+        var rowCreated = await Eventually.WaitUntilAsync(() => client.GroupCopyHasMemberAsync(groupId, member.UserId));
+        Assert.True(rowCreated, "Pre-condition: the member did not reach the group copy.");
 
-        // First removal — removes the row
+        // Act — removal
         var firstRemove = await client.RemoveMemberAsync(groupId, member.UserId);
         Assert.Equal(HttpStatusCode.NoContent, firstRemove.StatusCode);
 
-        var rowRemoved = await WaitUntilAsync(
-            () => client.GroupMemberReadModelAbsentAsync(groupId, member.UserId));
-        Assert.True(rowRemoved, "GroupMemberReadModel should be absent after first removal.");
+        var rowRemoved = await Eventually.WaitUntilAsync(() => client.GroupCopyLacksMemberAsync(groupId, member.UserId));
+        Assert.True(rowRemoved, "The member should be absent from the group copy after removal.");
 
-        // Assert — no row exists; the system handled the absence cleanly
-        var finalReadModel = await client.GetGroupMemberReadModelFromDbAsync(groupId, member.UserId);
-        Assert.Null(finalReadModel);
-    }
-
-    // -----------------------------------------------------------------------------------------
-    // Polling helper — retries the condition every 100 ms for up to 3 seconds
-    // -----------------------------------------------------------------------------------------
-
-    private static async Task<bool> WaitUntilAsync(
-        Func<Task<bool>> condition,
-        int maxAttempts = 60,
-        int intervalMs = 100)
-    {
-        for (var i = 0; i < maxAttempts; i++)
-        {
-            if (await condition())
-                return true;
-
-            await Task.Delay(intervalMs);
-        }
-
-        return false;
+        // Assert — the copy is still there and lists no such member
+        var finalCopy = await client.GetGroupCopyFromDbAsync(groupId);
+        Assert.NotNull(finalCopy);
+        Assert.DoesNotContain(member.UserId, finalCopy.Data.MemberIds);
     }
 }

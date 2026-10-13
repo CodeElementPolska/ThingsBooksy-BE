@@ -1,0 +1,121 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-shared-mv11gsf0",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3b",
+    "inputs": [
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/plan.md", "sha256": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "specs/017-inbox-outbox-pattern/data-model.md", "sha256": "6b318e2bd59ee715d24c4aa28401dd5e20778014e21b071a55c28713633dd0e7"},
+      {"path": "specs/017-inbox-outbox-pattern/contracts/events.md", "sha256": "f7b6e8fd3047741a3408bca9fa9b90829b72d1c56d18500bb25f5e9383ca3712"},
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "534e984acd031ae77cad5ed4356e63388e6bdc4ad2cad3dc2a9a2f05697dd770"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl", "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317"},
+      {"path": "runs/017-inbox-outbox-pattern/tests/red-first.json", "sha256": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83"},
+      {"path": "runs/017-inbox-outbox-pattern/ac-matrix.json", "sha256": "8dd55f01d31ca1a6f30fb3975dd7c6d6c7e419e80e1b44c0fccb6daf9de4a1ef"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T025", "T026", "T027", "T029"],
+  "tasks_remaining": [],
+  "files_changed": [
+    "backend/src/Bootstrapper/ThingsBooksy.Bootstrapper/Program.cs",
+    "backend/src/Bootstrapper/ThingsBooksy.Bootstrapper/appsettings.json",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Extensions.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/Extensions.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/PostgresUnitOfWork.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/UnitOfWorkScope.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/Decorators/TransactionalCommandHandlerDecorator.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfInbox.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfOutbox.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EventReceiverRegistry.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/Extensions.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/IInbox.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/IOutbox.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxDelivery.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxEventHandlerDecorator.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxResult.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxRetryPolicy.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxTypeRegistry.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxBroker.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxCleanupProcessor.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxTypeRegistry.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/Messaging/InboxRetryPolicyTests.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/Postgres/ModularDecoratorsTests.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/Postgres/ProbeModule.cs",
+    ".specify/decisions/ADR-003-reliable-integration-events.md",
+    "specs/010-group-resources-management/contracts/shared-events.md"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-W1",
+      "made_by": "be-writer",
+      "phase": "C3b",
+      "statement": "Publishing an integration event outside a module command unit of work (no ambient UnitOfWorkScope.Module) throws InvalidOperationException instead of falling back to a non-atomic save.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": true, "has_recommendation": true},
+      "default_chosen": "Throw a clear InvalidOperationException in OutboxBroker.SendAsync.",
+      "rationale": "All 9 publish sites are command handlers dispatched through ICommandDispatcher, which now always run in a unit of work. A silent non-atomic fallback would bring back the event loss FR-001 removes.",
+      "consequence_if_wrong": "A future publisher outside a command (for example in an event handler that runs outside inbox delivery) gets a 500 until it runs inside a unit of work. Inside inbox delivery the receiving module is set, so publishing from handlers works."
+    },
+    {
+      "id": "ASM-W2",
+      "made_by": "be-writer",
+      "phase": "C3b",
+      "statement": "The business identifiers in the AC-6 Error entry are every public Guid property of the event whose name ends with 'Id'. GroupCreated therefore also logs OwnerId next to GroupId.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": true, "has_recommendation": true},
+      "default_chosen": "Reflect over the event's public Guid *Id properties. ReadModelId is explicit, so it is excluded.",
+      "rationale": "This is generic shared infrastructure with no knowledge of event shapes. It covers group id and user id for membership events, group id for group events, and user id for sign-up.",
+      "consequence_if_wrong": "One extra identifier (OwnerId) appears in the GroupCreated park log. This is a one-line filter change."
+    },
+    {
+      "id": "ASM-W3",
+      "made_by": "be-writer",
+      "phase": "C3b",
+      "statement": "Failed attempts before the last one are logged at Warning level. Only the transition to parked logs at Error, so exactly one Error entry carries the event's identifiers.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": true, "has_recommendation": true},
+      "default_chosen": "Warning for retryable failures, a single Error on park.",
+      "rationale": "AC-6 requires exactly one Error entry per parked event (asserted by both ParkingTests).",
+      "consequence_if_wrong": "Operators who alert only on Error see no signal for transient failures."
+    },
+    {
+      "id": "ASM-W4",
+      "made_by": "be-writer",
+      "phase": "C3b",
+      "statement": "An outbox row whose receiver parked it gets SentAt (completed) as R2 says. Outbox cleanup skips rows that any module inbox reports as parked, and inbox cleanup deletes only processed rows.",
+      "bucket": "NO_ASK",
+      "evidence": "specs/017-inbox-outbox-pattern/research.md R2 Cleanup; spec FR-004 / ASM-17",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W5",
+      "made_by": "be-writer",
+      "phase": "C3b",
+      "statement": "Receivers are found by scanning the loaded assemblies for IEventHandler<T> classes; the module is the handler's namespace. Delivery goes straight to the receiver's DI scope and no longer goes through the ModuleClient type translation by name, because all event contracts are shared types in Shared.Abstractions.",
+      "bucket": "NO_ASK",
+      "evidence": ".specify/memory/constitution.md IV (event contracts live in Shared.Abstractions); research.md R2",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-W6",
+      "made_by": "be-writer",
+      "phase": "C3b",
+      "statement": "After a successful retry the inbox row keeps the LastError of the earlier failed attempt as history. A first-time success has LastError null.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Keep LastError after a successful retry.",
+      "rationale": "It keeps diagnostic history. No test asserts LastError after a retry.",
+      "consequence_if_wrong": "A one-line change in EfInbox.ProcessAsync."
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {"build": "PASSED", "unit_tests": "PASSED", "format": "PASSED"},
+  "schema_changes": "NONE",
+  "error": "Notes for the conductor. (1) Shared.Tests.Unit: 12/12 green (back-off schedule; AddModularDecorators wraps ICommandHandler<T> and ICommandHandler<T,TResult> registered before it, inside the module unit of work, with the module set). (2) ManagementGroups.IntegrationTests: 35 passed / 18 failed of 53. Green now: Messaging/ParkingTests (AC-5/AC-6), DeliveryConfigurationTests (AC-10) and FailedSaveNoEvent sign-up (AC-2). Every remaining failure I examined depends on T028 (new user copy: DeliveryAfterRestart line 78, Retry line 56, Duplicate line 48, AddGroupMember*, GetGroupMembers*, FailedSaveNoEvent AddMember) or on phase B Resources group copy (EventPublishingTests, DeleteManagementGroup cascade). The inbox assertions in RetryTests (attempts = 2) and DuplicateDeliveryTests (processed once, outbox completed again) pass before the copy assertions are reached. (3) Resources.IntegrationTests: ReliableDeliveryAdrTests (AC-11) green. Retry, Isolation and AddMember duplicate fail at the ManagementGroups add-member call with 404 (user-copy lookup, T028). The GroupDeleted duplicate and the cascade checks need T032. The full Resources run was started in the background, but this agent's ACL could not read its output, so the Resources totals were not collected. Users.IntegrationTests were not run. (4) ManagementGroups still owes T028: UserSignedUpHandler upserts ReadModel<UserData>, and ReadModel.Apply plus its unit tests in Shared (T004 placeholder). (5) Registration: decorators moved from AddModularInfrastructure to a new AddModularDecorators() called in Program.cs after module.Register. The order, innermost first, is inbox receiver filter, transactional, logging. IOutboxBroker is now scoped. PostgresUnitOfWork joins an already open transaction."
+}

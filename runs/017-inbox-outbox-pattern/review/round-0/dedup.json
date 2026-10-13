@@ -1,0 +1,44 @@
+{
+  "story": "017-inbox-outbox-pattern",
+  "round": 0,
+  "reviewers": [
+    "conductor"
+  ],
+  "verdict": "FIX_REQUIRED",
+  "escalation_reason": null,
+  "note": "Round 0 is not a review round. It carries one finding of the conductor from the C2 red-first proof (T024): red-first-prover NOT_RED because one AC-10 test passes before the behaviour exists. Owner decision DEC-13 authorises removing that single AC tag. Same mechanism as 016 review/round-0 (no C2 fix template exists).",
+  "summary": {
+    "blockers": 0,
+    "majors": 1,
+    "minors": 0,
+    "opinions": 0,
+    "merged_duplicates": 0,
+    "routes": {
+      "writer": 0,
+      "tester": 1,
+      "owner": 0
+    }
+  },
+  "previous_summary": null,
+  "demoted": [],
+  "rejected": [],
+  "findings": [
+    {
+      "id": "conductor-0-1",
+      "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DeliveryConfigurationTests.cs",
+      "line": 76,
+      "rule_ref": "red-first rule (a test that passes before the behaviour proves nothing); DEC-13",
+      "severity": "MAJOR",
+      "type": "TEST_DEFECT",
+      "message": "The Fact StartTestHost_WithItsConfiguration_HasReliableDeliveryEnabled is tagged [Trait(\"AC\", \"AC-10\")] but can never be red: it reads the test host's IConfiguration, and ThingsBooksyWebAppFactory sets outbox:enabled=true itself (T011a). Required: remove only the [Trait(\"AC\", \"AC-10\")] attribute of this Fact (line 76). Keep the Fact itself, its name and its assertion. Do not change the AC-10 Theory LoadShippedConfiguration_ForEnvironment_HasReliableDeliveryEnabled or anything else in the file.",
+      "evidence": "node tools/fleet/red-first-prover.js --story 017-inbox-outbox-pattern --ac AC-1,AC-3,AC-4,AC-5,AC-6,AC-7,AC-8,AC-10,AC-11,AC-12,AC-14,AC-15 -> 'NOT_RED - 24 story tests, 1 passed prematurely'; runs/017-inbox-outbox-pattern/tests/red-first.json passed_prematurely = ManagementGroups.IntegrationTests.Messaging.DeliveryConfigurationTests.StartTestHost_WithItsConfiguration_HasReliableDeliveryEnabled.",
+      "reporters": [
+        "conductor-0-1"
+      ],
+      "route": "tester",
+      "decision_id": "DEC-13",
+      "rebaseline_authorised": "DEC-13: owner authorised removing the single [Trait(\"AC\", \"AC-10\")] attribute at backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DeliveryConfigurationTests.cs:76; no assertion, test name or other AC tag may change. The conductor re-runs red-first-prover afterwards."
+    }
+  ],
+  "computed_at": "2026-10-09T13:52:02.902Z"
+}

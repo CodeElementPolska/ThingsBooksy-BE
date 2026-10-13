@@ -1,0 +1,56 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-mg-mv126ay2",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3b",
+    "inputs": [
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/plan.md", "sha256": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "specs/017-inbox-outbox-pattern/data-model.md", "sha256": "6b318e2bd59ee715d24c4aa28401dd5e20778014e21b071a55c28713633dd0e7"},
+      {"path": "specs/017-inbox-outbox-pattern/contracts/events.md", "sha256": "f7b6e8fd3047741a3408bca9fa9b90829b72d1c56d18500bb25f5e9383ca3712"},
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "534e984acd031ae77cad5ed4356e63388e6bdc4ad2cad3dc2a9a2f05697dd770"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl", "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317"},
+      {"path": "runs/017-inbox-outbox-pattern/tests/red-first.json", "sha256": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83"},
+      {"path": "runs/017-inbox-outbox-pattern/ac-matrix.json", "sha256": "8dd55f01d31ca1a6f30fb3975dd7c6d6c7e419e80e1b44c0fccb6daf9de4a1ef"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T028", "T031"],
+  "tasks_remaining": ["T034"],
+  "files_changed": [
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/ReadModels/ReadModel.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/ReadModels/ReadModelTests.cs",
+    "backend/src/Modules/Users/ThingsBooksy.Modules.Users.Core/Features/SignUp/SignUpHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Domain/ManagementGroup.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Events/Handlers/UserSignedUpHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/AddGroupMemberCommandHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/DataProviders/AddGroupMemberCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/DataProviders/IAddGroupMemberCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RemoveGroupMember/RemoveGroupMemberCommandHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RemoveGroupMember/DataProviders/RemoveGroupMemberCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DeleteManagementGroupCommandHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DataProviders/DeleteManagementGroupCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DataProviders/IDeleteManagementGroupCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/CreateManagementGroup/CreateManagementGroupCommandHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/GetGroupMembers/DataProviders/GetGroupMembersQueryDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Tests.Unit/Domain/ManagementGroupVersionTests.cs"
+  ],
+  "assumptions": [
+    {"id": "ASM-W7", "made_by": "be-writer", "phase": "C3b", "statement": "T028 says UserSignedUp is published with Version = 1 and Data, so the one publish site in the Users module (SignUpHandler) was edited, even though this run is scoped to ManagementGroups.", "bucket": "NO_ASK", "evidence": "specs/017-inbox-outbox-pattern/tasks.md T028; contracts/events.md (UserSignedUp row)", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}},
+    {"id": "ASM-W8", "made_by": "be-writer", "phase": "C3b", "statement": "Only create (sets 1), AddMember, RemoveMember and Delete raise ManagementGroup.Version. Update and Restore leave it unchanged and publish nothing.", "bucket": "NO_ASK", "evidence": "specs/017-inbox-outbox-pattern/research.md R4 (Restore / Update); spec FR-008, ASM-8", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}},
+    {"id": "ASM-W9", "made_by": "be-writer", "phase": "C3b", "statement": "The add, remove and delete data providers take the row lock with FromSql 'SELECT * FROM management_groups.\"ManagementGroups\" WHERE \"Id\" = {id} FOR UPDATE', with Include(Members) composed on top. The soft-delete query filter still applies, so 'not found' answers stay the same.", "bucket": "NO_ASK", "evidence": "specs/017-inbox-outbox-pattern/research.md R4 (row lock via FromSql inside the UoW transaction); ManagementGroupConfiguration.cs (table ManagementGroups, schema management_groups)", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}},
+    {"id": "ASM-W10", "made_by": "be-writer", "phase": "C3b", "statement": "The delete data provider now loads the group with its members (GetByIdAsync renamed to GetGroupWithMembersAsync), so GroupDeleted carries the full GroupState: OwnerId, the current MemberIds and Deleted = true.", "bucket": "ASSUME", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": true, "has_recommendation": true}, "default_chosen": "GroupDeleted.Data.MemberIds lists the members at the moment of deletion.", "rationale": "FR-008 says every group event carries the group's resulting state. An empty member list would misstate that state, even though Resources treats a deleted copy as missing whatever its members are.", "consequence_if_wrong": "If an empty member list is wanted on delete, drop the Include in one data provider. Resources access does not change either way (ASM-13)."},
+    {"id": "ASM-W11", "made_by": "be-writer", "phase": "C3b", "statement": "The e-mail lookup for adding a member filters with x.Data.Email.ToLower() == email (email already lower-cased), so the SQL matches the unique expression index lower(\"Data\"->>'Email').", "bucket": "ASSUME", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}, "default_chosen": "Compare lower(Data->>'Email') with the lower-cased request e-mail.", "rationale": "E-mails are stored lower-cased (F-3), so the result is the same as a plain equality, and the query can use the migration's expression index.", "consequence_if_wrong": "A one-line change in AddGroupMemberCommandDataProvider."},
+    {"id": "ASM-W12", "made_by": "be-writer", "phase": "C3b", "statement": "AddMember and RemoveMember raise only Version and leave ManagementGroup.UpdatedAt as it is (today's behaviour), so no response changes (FR-012).", "bucket": "ASSUME", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": true, "has_recommendation": true}, "default_chosen": "Membership changes do not touch UpdatedAt.", "rationale": "Before this story, membership changes did not touch UpdatedAt, and FR-012 requires unchanged responses.", "consequence_if_wrong": "Group responses would show a changed UpdatedAt after membership changes. This is a two-line change in ManagementGroup."},
+    {"id": "ASM-W13", "made_by": "be-writer", "phase": "C3b", "statement": "UserSignedUpHandler creates the copy through UserReadModel.Upsert when it is missing, and otherwise calls ReadModel.Apply, which ignores an equal or lower version. A redelivered sign-up therefore changes nothing even if the inbox row has been cleaned up.", "bucket": "NO_ASK", "evidence": "specs/017-inbox-outbox-pattern/data-model.md ReadModel<TData> (Upsert creates, Apply only if event.Version > Version); spec edge case 'Redelivery after the inbox has cleaned up'", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}}
+  ],
+  "decisions_needed": [],
+  "local_checks": {"build": "PASSED", "unit_tests": "PASSED", "format": "PASSED"},
+  "schema_changes": "NONE",
+  "error": "Notes for the conductor. (1) Unit tests: ManagementGroups.Tests.Unit 5/5 green (version raise on create, add, remove and delete; restore keeps the version; GroupState). Shared.Tests.Unit 15/15 green, including the new ReadModelTests for higher, equal and lower versions. (2) ManagementGroups.IntegrationTests: 48 passed, 5 failed of 53. All of Messaging/* is green: AC-1 DeliveryAfterRestart, AC-2, AC-3 Retry, AC-4 Duplicate (user copy), AC-5/AC-6 Parking, AC-10. The add, remove, delete and get-members tests are also green, so the FOR UPDATE + Include query and the jsonb e-mail lookup and join work against Npgsql 10. The 5 remaining failures all wait for the Resources group copy: EventPublishingTests Create, AddMember, Delete (red-first, AC-14) and RemoveMember, plus DeleteManagementGroupTests cascade. Resources.Core/Events/Handlers/GroupCreatedHandler.cs and GroupDeletedHandler.cs still write the old GroupReadModels, so these turn green with Resources T032, not with ManagementGroups code. (3) Users.IntegrationTests 10/10 green after the SignUpHandler change. The Resources.IntegrationTests suite was not run in this pass. (4) T034 is not done. It removes the old Core/ReadModels/UserReadModel.cs, its UserReadModelConfiguration and the UserReadModels DbSet. Nothing in ManagementGroups.Core reads them any more, but removing them changes the EF model and needs the developer's T035 migration regeneration, which this phase may not touch. (5) ReadModel.Apply in Shared.Infrastructure is now implemented (T028), so the Resources writer can use it for T032."
+}

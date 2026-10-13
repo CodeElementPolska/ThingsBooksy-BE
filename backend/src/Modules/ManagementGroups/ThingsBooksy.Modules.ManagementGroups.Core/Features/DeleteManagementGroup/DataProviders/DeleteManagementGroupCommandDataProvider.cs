@@ -14,8 +14,13 @@ internal sealed class DeleteManagementGroupCommandDataProvider : IDeleteManageme
     public DeleteManagementGroupCommandDataProvider(ManagementGroupsDbContext dbContext)
         => _dbContext = dbContext;
 
-    public Task<ManagementGroup?> GetByIdAsync(Guid groupId, CancellationToken ct)
-        => _dbContext.ManagementGroups.FirstOrDefaultAsync(x => x.Id == groupId, ct);
+    // The row lock serialises the delete with membership changes of the same group, so each change gets
+    // its own version (story 017, ASM-14). Members are loaded for the GroupDeleted state.
+    public Task<ManagementGroup?> GetGroupWithMembersAsync(Guid groupId, CancellationToken ct)
+        => _dbContext.ManagementGroups
+            .FromSql($"""SELECT * FROM management_groups."ManagementGroups" WHERE "Id" = {groupId} FOR UPDATE""")
+            .Include(x => x.Members)
+            .FirstOrDefaultAsync(ct);
 
     public Task SaveChangesAsync(CancellationToken ct)
         => _dbContext.SaveChangesAsync(ct);

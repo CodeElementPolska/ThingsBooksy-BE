@@ -33,10 +33,10 @@ internal sealed class GetGroupMembersQueryDataProvider : IGetGroupMembersQueryDa
     public async Task<List<GroupMemberDto>> GetMembersPageAsync(Guid groupId, Guid? afterId, int take, CancellationToken ct)
     {
         var rows = await (from m in _db.GroupMembers
-                          join u in _db.UserReadModels on m.UserId equals u.Id
+                          join u in _db.UserCopies on m.UserId equals u.Id
                           where m.GroupId == groupId && (afterId == null || m.UserId > afterId.Value)
                           orderby m.UserId
-                          select new { m.UserId, u.Email, m.JoinedAt })
+                          select new { m.UserId, u.Data.Email, m.JoinedAt })
                          .Take(take)
                          .ToListAsync(ct);
 
@@ -46,8 +46,8 @@ internal sealed class GetGroupMembersQueryDataProvider : IGetGroupMembersQueryDa
     }
 
     public Task<string?> GetOwnerEmailAsync(Guid ownerId, CancellationToken ct)
-        => (from u in _db.UserReadModels
+        => (from u in _db.UserCopies
             where u.Id == ownerId
-            select u.Email)
+            select u.Data.Email)
            .FirstOrDefaultAsync(ct);
 }

@@ -72,6 +72,7 @@ public static class Extensions
         var section = configuration.GetSection(SectionName);
         services.Configure<PostgresOptions>(section);
         services.AddSingleton(new UnitOfWorkTypeRegistry());
+        services.AddScoped<UnitOfWorkScope>();
 
         // Temporary fix for EF Core issue related to https://github.com/npgsql/efcore.pg/issues/2000
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -79,9 +80,14 @@ public static class Extensions
         return services;
     }
 
+    /// <summary>
+    /// Wraps the command and event handlers registered so far; call it after every module has
+    /// registered its handlers (story 017, research.md R1).
+    /// </summary>
     public static IServiceCollection AddTransactionalDecorators(this IServiceCollection services)
     {
         services.TryDecorate(typeof(ICommandHandler<>), typeof(TransactionalCommandHandlerDecorator<>));
+        services.TryDecorate(typeof(ICommandHandler<,>), typeof(TransactionalCommandHandlerDecorator<,>));
         services.TryDecorate(typeof(IEventHandler<>), typeof(TransactionalEventHandlerDecorator<>));
 
         return services;

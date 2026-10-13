@@ -9,10 +9,12 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using ThingsBooksy.Modules.ManagementGroups.Core.DAL;
 using ThingsBooksy.Modules.ManagementGroups.Core.Domain;
-using ThingsBooksy.Modules.ManagementGroups.Core.ReadModels;
+using ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels;
+using ThingsBooksy.Shared.Abstractions.Events.ManagementGroups;
 using ThingsBooksy.Shared.Infrastructure.Postgres;
 using ThingsBooksy.Shared.IntegrationTests;
 using ThingsBooksy.Shared.IntegrationTests.Clients;
+using ThingsBooksy.Shared.IntegrationTests.Data;
 
 namespace ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Clients;
 
@@ -95,30 +97,42 @@ public class ManagementGroupsTestClient
             .ToListAsync();
     }
 
-    internal async Task<UserReadModel?> GetUserReadModelFromDbAsync(string email)
+    /// <summary>The user copy (ReadModel&lt;UserData&gt;, story 017 FR-007) whose e-mail is <paramref name="email"/>.</summary>
+    internal async Task<UserReadModel?> GetUserCopyFromDbAsync(string email)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ManagementGroupsDbContext>();
-        return await db.UserReadModels
-            .FirstOrDefaultAsync(x => x.Email == email);
+        // Filtered in memory: the e-mail lives inside the jsonb Data column.
+        var copies = await db.UserCopies.AsNoTracking().ToListAsync();
+        return copies.FirstOrDefault(x => string.Equals(x.Data.Email, email, StringComparison.OrdinalIgnoreCase));
     }
 
-    // --- Resources schema DB helpers (raw SQL — no cross-module type import) ---
-
-    internal async Task<bool> ResourcesGroupReadModelExistsAsync(Guid groupId)
+    internal async Task<UserReadModel?> GetUserCopyFromDbAsync(Guid userId)
     {
-        await using var connection = new NpgsqlConnection(GetConnectionString());
-        await connection.OpenAsync();
-        await using var cmd = new NpgsqlCommand(
-            """SELECT COUNT(1) FROM resources.group_read_models WHERE "Id" = @id""",
-            connection);
-        cmd.Parameters.AddWithValue("id", groupId);
-        var count = (long)(await cmd.ExecuteScalarAsync())!;
-        return count > 0;
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ManagementGroupsDbContext>();
+        return await db.UserCopies.AsNoTracking().FirstOrDefaultAsync(x => x.Id == userId);
     }
 
-    internal async Task<bool> ResourcesGroupReadModelAbsentAsync(Guid groupId)
-        => !await ResourcesGroupReadModelExistsAsync(groupId);
+    // --- Resources group copy (ReadModel<GroupState>) — read through the Resources module's own
+    //     DbContext by ModuleDataAccess, no cross-module type import ---
+
+    internal Task<ReadModelRow<GroupState>?> GetResourcesGroupCopyAsync(Guid groupId)
+        => new ModuleDataAccess(_factory.Services).GetGroupCopyAsync(groupId);
+
+    internal async Task<bool> ResourcesGroupCopyExistsAsync(Guid groupId)
+        => await GetResourcesGroupCopyAsync(groupId) is not null;
+
+    internal async Task<bool> ResourcesGroupCopyDeletedAsync(Guid groupId)
+        => await GetResourcesGroupCopyAsync(groupId) is { Data.Deleted: true };
+
+    internal async Task<bool> ResourcesGroupCopyHasMemberAsync(Guid groupId, Guid userId)
+        => await GetResourcesGroupCopyAsync(groupId) is { } copy && copy.Data.MemberIds.Contains(userId);
+
+    internal async Task<bool> ResourcesGroupCopyLacksMemberAsync(Guid groupId, Guid userId)
+        => await GetResourcesGroupCopyAsync(groupId) is { } copy && !copy.Data.MemberIds.Contains(userId);
+
+    // --- Resources schema DB helpers (raw SQL on the Resources schema — no cross-module type import) ---
 
     internal async Task<bool> ResourcesAllResourceSchemasDeletedAsync(Guid groupId)
     {
@@ -154,22 +168,6 @@ public class ManagementGroupsTestClient
         cmd.Parameters.AddWithValue("groupId", groupId);
         return (int)(long)(await cmd.ExecuteScalarAsync())!;
     }
-
-    internal async Task<bool> ResourcesGroupMemberReadModelExistsAsync(Guid groupId, Guid userId)
-    {
-        await using var connection = new NpgsqlConnection(GetConnectionString());
-        await connection.OpenAsync();
-        await using var cmd = new NpgsqlCommand(
-            """SELECT COUNT(1) FROM resources.group_member_read_models WHERE "GroupId" = @groupId AND "UserId" = @userId""",
-            connection);
-        cmd.Parameters.AddWithValue("groupId", groupId);
-        cmd.Parameters.AddWithValue("userId", userId);
-        var count = (long)(await cmd.ExecuteScalarAsync())!;
-        return count > 0;
-    }
-
-    internal async Task<bool> ResourcesGroupMemberReadModelAbsentAsync(Guid groupId, Guid userId)
-        => !await ResourcesGroupMemberReadModelExistsAsync(groupId, userId);
 
     private string GetConnectionString()
     {

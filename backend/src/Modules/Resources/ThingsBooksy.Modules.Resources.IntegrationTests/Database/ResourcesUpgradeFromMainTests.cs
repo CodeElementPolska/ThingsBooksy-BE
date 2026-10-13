@@ -15,7 +15,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using ThingsBooksy.Modules.Resources.Core.DAL;
 using ThingsBooksy.Modules.Resources.Core.Domain;
-using ThingsBooksy.Modules.Resources.Core.ReadModels;
+using ThingsBooksy.Modules.Resources.Core.DAL.ReadModels;
 using ThingsBooksy.Modules.Resources.IntegrationTests.Clients;
 using ThingsBooksy.Shared.Abstractions.Events.ManagementGroups;
 using ThingsBooksy.Shared.Infrastructure.Postgres;
@@ -166,12 +166,17 @@ public class ResourcesUpgradeFromMainTests : IntegrationTestBase
             // trace-auditor-1-4): start a host of the new version on the upgraded database and read the
             // old data back through the API.
 
-            // Arrange — the caller owns the upgraded group (group read model seeded through EF on the upgraded database)
+            // Arrange — the caller owns the upgraded group (story 017, ASM-19: the group copy
+            // ReadModel<GroupState> is seeded through EF on the upgraded database)
             var owner = await new ResourcesUserFactory(Factory).CreateUserAsync("c016_upgrade_owner@test.com");
             using (var scope = CreateScope())
             await using (var db = CreateContextFor(scope, upgradeConnectionString))
             {
-                db.GroupReadModels.Add(GroupReadModel.Upsert(new GroupCreated(groupId, owner.UserId)));
+                db.GroupCopies.Add(GroupReadModel.Upsert(new GroupCreated(groupId, owner.UserId)
+                {
+                    Version = 1,
+                    Data = new GroupState(owner.UserId, Array.Empty<Guid>(), false),
+                }));
                 await db.SaveChangesAsync();
             }
 

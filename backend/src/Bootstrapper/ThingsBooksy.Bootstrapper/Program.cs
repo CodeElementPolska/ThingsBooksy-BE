@@ -19,6 +19,9 @@ foreach (var module in modules)
     module.Register(builder.Services, builder.Configuration);
 }
 
+// After the modules: decorators only wrap the handlers registered before them (story 017, R1).
+builder.Services.AddModularDecorators();
+
 var app = builder.Build();
 app.UseModularInfrastructure();
 

@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Testing;
 using ThingsBooksy.Shared.Abstractions.Auth;
 
 namespace ThingsBooksy.Shared.IntegrationTests.Clients;
@@ -11,9 +12,13 @@ public record AuthenticatedUser(HttpClient Client, Guid UserId, string Email);
 
 public class UsersTestClient
 {
-    private readonly ThingsBooksyWebAppFactory _factory;
+    private readonly WebApplicationFactory<Program> _factory;
 
-    public UsersTestClient(ThingsBooksyWebAppFactory factory)
+    /// <param name="factory">
+    /// Any host of the application: the shared fixture or a second host (e.g. one created by
+    /// <see cref="Hosting.IsolatedDatabase"/> for the restart test of story 017, AC-1).
+    /// </param>
+    public UsersTestClient(WebApplicationFactory<Program> factory)
     {
         _factory = factory;
     }

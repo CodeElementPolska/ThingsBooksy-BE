@@ -1,5 +1,7 @@
 # Shared event contracts — feature 010
 
+> **Superseded delivery rules (story 017):** how these events are stored, delivered, retried, parked and applied to read-model copies (version rule) is now defined in [ADR-003 — Reliable integration events](../../../.specify/decisions/ADR-003-reliable-integration-events.md). Where this file says otherwise, ADR-003 wins.
+
 This feature reuses one existing event from `backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/`. No new shared contracts are introduced.
 
 ## `GroupDeleted` (REUSED — no change)

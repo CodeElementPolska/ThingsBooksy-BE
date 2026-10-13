@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -55,9 +56,14 @@ public class OutboxCleanupProcessor : BackgroundService
             {
                 try
                 {
+                    // Sequential: the parked check reads every module's inbox through this scope's DbContexts.
                     var outboxes = scope.ServiceProvider.GetServices<IOutbox>();
-                    var tasks = outboxes.Select(outbox => outbox.CleanupAsync(_clock.CurrentDate().Subtract(_interval)));
-                    await Task.WhenAll(tasks);
+                    var inboxes = scope.ServiceProvider.GetServices<IInbox>().ToList();
+                    foreach (var outbox in outboxes)
+                    {
+                        await outbox.CleanupAsync(_clock.CurrentDate().Subtract(_interval),
+                            ids => FindParkedAsync(inboxes, ids));
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -74,5 +80,16 @@ public class OutboxCleanupProcessor : BackgroundService
 
             await Task.Delay(_interval, stoppingToken);
         }
+    }
+
+    private static async Task<IReadOnlyCollection<Guid>> FindParkedAsync(IEnumerable<IInbox> inboxes, IReadOnlyCollection<Guid> ids)
+    {
+        var parked = new HashSet<Guid>();
+        foreach (var inbox in inboxes)
+        {
+            parked.UnionWith(await inbox.FindParkedAsync(ids));
+        }
+
+        return parked;
     }
 }

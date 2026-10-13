@@ -17,40 +17,284 @@
     "AC-14",
     "AC-15"
   ],
-  "uncovered_ac": [
-    "AC-1",
-    "AC-2",
-    "AC-3",
-    "AC-4",
-    "AC-5",
-    "AC-6",
-    "AC-7",
-    "AC-8",
-    "AC-9",
-    "AC-10",
-    "AC-11",
-    "AC-12",
-    "AC-13",
-    "AC-14",
-    "AC-15"
-  ],
+  "uncovered_ac": [],
   "tests_without_known_ac": [],
-  "coverage": 0,
+  "coverage": 100,
   "matrix": {
-    "AC-1": [],
-    "AC-2": [],
-    "AC-3": [],
-    "AC-4": [],
-    "AC-5": [],
-    "AC-6": [],
-    "AC-7": [],
-    "AC-8": [],
-    "AC-9": [],
-    "AC-10": [],
-    "AC-11": [],
-    "AC-12": [],
-    "AC-13": [],
-    "AC-14": [],
-    "AC-15": []
+    "AC-1": [
+      {
+        "ac": "AC-1",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.DeliveryAfterRestartTests.SignUpUser_WhenApplicationRestartsBeforeDelivery_UserCanBeAddedToGroupByEmailAfterRestart",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DeliveryAfterRestartTests.cs",
+        "line": 44
+      }
+    ],
+    "AC-2": [
+      {
+        "ac": "AC-2",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.FailedSaveNoEventTests.AddMember_WhenSavingMembershipFails_StoresNoEventAndResourcesCopyStaysUnchanged",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/FailedSaveNoEventTests.cs",
+        "line": 31
+      },
+      {
+        "ac": "AC-2",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.FailedSaveNoEventTests.SignUpUser_WhenSavingUserFails_StoresNoEventAndManagementGroupsNeverReceivesIt",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/FailedSaveNoEventTests.cs",
+        "line": 75
+      }
+    ],
+    "AC-3": [
+      {
+        "ac": "AC-3",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.RetryTests.SignUpUser_WhenUserCopyHandlingFailsOnFirstAttempt_AppliesUserCopyAfterRetryAsIfFirstAttemptSucceeded",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/RetryTests.cs",
+        "line": 31
+      },
+      {
+        "ac": "AC-3",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.RetryTests.AddMember_WhenResourcesHandlingFailsOnFirstAttempt_AppliesMemberAfterRetryAsIfFirstAttemptSucceeded",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/RetryTests.cs",
+        "line": 35
+      }
+    ],
+    "AC-4": [
+      {
+        "ac": "AC-4",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.DuplicateDeliveryTests.SignUpUser_WhenSameEventIsDeliveredTwice_UserCopyIsAppliedOnce",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DuplicateDeliveryTests.cs",
+        "line": 30
+      },
+      {
+        "ac": "AC-4",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.DuplicateDeliveryTests.AddMember_WhenSameEventIsDeliveredTwice_GroupCopyIsAppliedOnce",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/DuplicateDeliveryTests.cs",
+        "line": 41
+      },
+      {
+        "ac": "AC-4",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.DuplicateDeliveryTests.DeleteGroup_WhenSameEventIsDeliveredTwice_CascadeAndGroupCopyAreAppliedOnce",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/DuplicateDeliveryTests.cs",
+        "line": 81
+      },
+      {
+        "ac": "AC-4",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.GroupDeletedHandlerTests.GroupDeletedHandler_RedeliveredEvent_IsNoOp",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/GroupDeletedHandlerTests.cs",
+        "line": 53
+      }
+    ],
+    "AC-5": [
+      {
+        "ac": "AC-5",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.ParkingTests.SignUpUser_WhenUserCopyHandlingFailsEveryAttempt_ParksEventAfterFiveAttemptsAndLogsOneError",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/ParkingTests.cs",
+        "line": 30
+      },
+      {
+        "ac": "AC-5",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.ParkingTests.RemoveMember_WhenResourcesHandlingFailsEveryAttempt_ParksEventAfterFiveAttemptsAndLogsOneError",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/ParkingTests.cs",
+        "line": 38
+      }
+    ],
+    "AC-6": [
+      {
+        "ac": "AC-6",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.ParkingTests.SignUpUser_WhenUserCopyHandlingFailsEveryAttempt_ParksEventAfterFiveAttemptsAndLogsOneError",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/ParkingTests.cs",
+        "line": 30
+      },
+      {
+        "ac": "AC-6",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.ParkingTests.RemoveMember_WhenResourcesHandlingFailsEveryAttempt_ParksEventAfterFiveAttemptsAndLogsOneError",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/ParkingTests.cs",
+        "line": 38
+      },
+      {
+        "ac": "AC-6",
+        "id": "ThingsBooksy.Shared.IntegrationTests.Tooling.ProbeLogCaptureTests.WriteErrorLog_ThroughHostLogging_IsCapturedOnceWithProperties",
+        "kind": "be",
+        "file": "backend/src/Shared/ThingsBooksy.Shared.IntegrationTests/Tooling/ProbeLogCaptureTests.cs",
+        "line": 27
+      }
+    ],
+    "AC-7": [
+      {
+        "ac": "AC-7",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.IsolationTests.AddMember_WhileAnotherEventIsParkedInResources_IsProcessedNormallyAndSignUpReachesManagementGroups",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/IsolationTests.cs",
+        "line": 38
+      },
+      {
+        "ac": "AC-7",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.IsolationTests.AddMember_WhileAnotherEventIsRetryingInResources_IsProcessedWithinDeliveryWindow",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/IsolationTests.cs",
+        "line": 117
+      }
+    ],
+    "AC-8": [
+      {
+        "ac": "AC-8",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.RemovedMemberAccessTests.RemoveMember_WhenRemovalDelivered_RemovedMemberGetsNeverMemberResponseOnEveryResourcesCall",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/RemovedMemberAccessTests.cs",
+        "line": 205
+      }
+    ],
+    "AC-9": [
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.SignUpUser_ThenOwnerAddsByEmail_SucceedsWithinDeliveryWindow",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+        "line": 58
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.CreateGroup_ThenOwnerCreatesResourceSchema_SucceedsWithinDeliveryWindow",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+        "line": 93
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.AddMember_ThenMemberReadsResourceSchemas_SucceedsWithinDeliveryWindow",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+        "line": 125
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.SignUpUser_WhenOwnerAddsByEmailBeforeDelivery_Returns404UserNotFound",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+        "line": 163
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.CreateGroup_WhenOwnerCreatesResourceSchemaBeforeDelivery_Returns400GroupNotFound",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+        "line": 191
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.AddMember_WhenMemberReadsBeforeDelivery_Returns403Forbidden",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+        "line": 214
+      }
+    ],
+    "AC-10": [
+      {
+        "ac": "AC-10",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.DeliveryConfigurationTests.LoadShippedConfiguration_ForEnvironment_HasReliableDeliveryEnabled",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DeliveryConfigurationTests.cs",
+        "line": 55
+      }
+    ],
+    "AC-11": [
+      {
+        "ac": "AC-11",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Architecture.ReliableDeliveryAdrTests.ReadAdr_ReliableIntegrationEvents_ExistsAndDescribesGuaranteeRetryParkVersionRuleAndResidualRisk",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Architecture/ReliableDeliveryAdrTests.cs",
+        "line": 27
+      }
+    ],
+    "AC-12": [
+      {
+        "ac": "AC-12",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.RemovedMemberAccessTests.RemoveMember_InNormalOperation_RemovedMemberGetsNeverMemberResponsesTenSecondsAfterRemoval",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/RemovedMemberAccessTests.cs",
+        "line": 239
+      }
+    ],
+    "AC-13": [
+      {
+        "ac": "AC-13",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.RemovedMemberAccessTests.RemoveMember_WhenRemovalDelivered_KeepsEverySchemaAndInstanceUnchangedAndVisibleToOwnerAndRemainingMembers",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/RemovedMemberAccessTests.cs",
+        "line": 267
+      }
+    ],
+    "AC-14": [
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.EventPublishingTests.DeleteGroup_AsOwner_PublishesGroupDeletedEvent",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/ManagementGroups/EventPublishingTests.cs",
+        "line": 64
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.GroupDeletedHandlerTests.GroupDeletedHandler_RedeliveredEvent_IsNoOp",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/GroupDeletedHandlerTests.cs",
+        "line": 53
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.GroupReadModelEventHandlerTests.DeleteGroup_AfterGroupCreated_MarksGroupCopyDeletedAndKeepsIt",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/GroupReadModelEventHandlerTests.cs",
+        "line": 104
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.MembershipOrderingTests.RemoveMember_WhenAddedEventArrivesAfterRemovedEvent_PersonStaysWithoutAccess",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/MembershipOrderingTests.cs",
+        "line": 43
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.MembershipOrderingTests.AddMember_WhenRemovedEventArrivesAfterReAddedEvent_PersonCanUseGroupResources",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/MembershipOrderingTests.cs",
+        "line": 114
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.MembershipOrderingTests.DeleteGroup_WhenGroupCreatedEventArrivesAfterGroupDeletedEvent_GroupStaysDeletedInResources",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/MembershipOrderingTests.cs",
+        "line": 155
+      }
+    ],
+    "AC-15": [
+      {
+        "ac": "AC-15",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.MembershipOrderingTests.AddMember_AfterRemovalDeliveredInOrder_PersonCanUseGroupResourcesAgain",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/MembershipOrderingTests.cs",
+        "line": 87
+      },
+      {
+        "ac": "AC-15",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.MembershipOrderingTests.AddMember_WhenRemovedEventArrivesAfterReAddedEvent_PersonCanUseGroupResources",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/MembershipOrderingTests.cs",
+        "line": 114
+      }
+    ]
   }
 }

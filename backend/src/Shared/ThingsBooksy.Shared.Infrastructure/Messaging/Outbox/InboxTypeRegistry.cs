@@ -11,6 +11,9 @@ public class InboxTypeRegistry
 
     public Type Resolve<T>() => _types.TryGetValue(GetKey<T>(), out var type) ? type : null;
 
+    /// <summary>The inbox of a receiving module, by module name (e.g. "resources").</summary>
+    public Type? Resolve(string module) => _types.TryGetValue(module, out var type) ? type : null;
+
     private static string GetKey<T>() => GetKey(typeof(T));
 
     private static string GetKey(Type type)

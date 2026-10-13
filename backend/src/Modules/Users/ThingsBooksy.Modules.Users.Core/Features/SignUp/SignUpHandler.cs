@@ -65,7 +65,9 @@ internal sealed class SignUpHandler : ICommandHandler<SignUpCommand>
             throw new UsersDomainException("Email is already in use.");
         }
 
-        await _messageBroker.PublishAsync(new UserSignedUp(user.Id, email), cancellationToken);
+        await _messageBroker.PublishAsync(
+            new UserSignedUp(user.Id, email) { Version = 1, Data = new UserData(email) },
+            cancellationToken);
         _logger.LogInformation("User with ID: '{UserId}' has signed up.", user.Id);
     }
 

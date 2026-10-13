@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels;
 using ThingsBooksy.Modules.ManagementGroups.Core.Domain;
-using ThingsBooksy.Modules.ManagementGroups.Core.ReadModels;
 using ThingsBooksy.Shared.Abstractions.DataProviders;
 
 namespace ThingsBooksy.Modules.ManagementGroups.Core.Features.AddGroupMember.DataProviders;

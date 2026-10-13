@@ -1,0 +1,120 @@
+{
+  "provenance": {
+    "author_agent": "test-designer",
+    "run_id": "017-inbox-outbox-pattern-test-designer-res-mv10bmyg",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C2",
+    "inputs": [
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "42bc84fb3d520f23f0d63dad94dff11f4ec0639089131f6997defb4889af4203"},
+      {"path": "generated/core-surface.json", "sha256": "b0a766185db53554ee5a5ba08f5f3aafb9ebf495ff4050f9f2578128c7563218"},
+      {"path": "generated/capability-map.json", "sha256": "4882e0cf6c97ea4f4c0d950c2cc915846c7f509e0e21453992656015364d055e"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T012", "T016", "T017", "T018", "T019", "T020", "T021", "T022", "T023"],
+  "tasks_remaining": [],
+  "files_changed": [
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Clients/ResourcesGroupReadModelFactory.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Clients/ResourcesTestClient.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Database/ResourcesUpgradeFromMainTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/GroupDeletedHandlerTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/RetryTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/DuplicateDeliveryTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/ParkingTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/IsolationTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/MembershipOrderingTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Architecture/ReliableDeliveryAdrTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/RemovedMemberAccessTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/RetryTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/TestResults/c2-res-redfirst.trx",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/TestResults/c2-res-mg-retry.trx"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-T12",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "Several Resources AC tests check the new Resources group copy, or access checks that read it. They can only pass after T032/T033 (phase B), even when they encode a phase-A criterion.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Phase-B-dependent: Resources RetryTests (AC-3), Resources DuplicateDeliveryTests (AC-4), EventDrivenRegressionTests journey (c) and its inside-window case (AC-9), RemovedMemberAccessTests (AC-8/12/13) and MembershipOrderingTests (AC-14/15). Each phase-A criterion still has a test phase A can turn green: a new ManagementGroups Messaging/RetryTests.cs (AC-3, sign-up event, user copy) and the existing MG DuplicateDeliveryTests (AC-4). IsolationTests (AC-7) treats a Resources event as processed when its inbox row has ProcessedAt set and FailedAt empty. data-model.md says ProcessedAt is committed in the same transaction as the handler effect. The test does not read the copy, so phase A can pass it.",
+      "rationale": "DEC-12 already accepts tests that seed only the new copies as red in phase A. T030 asks for T013-T021 green, but the Resources handlers only start writing the new copy at T032.",
+      "consequence_if_wrong": "If the conductor wants every T016-T020 test green at T030, its Resources copy assertions must be moved to phase B or rewritten against the inbox."
+    },
+    {
+      "id": "ASM-T13",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "To make events arrive out of order (AC-14/AC-15), DbWriteFault fails the earlier event's Resources write twice (times = 2), so its retries land after the later event. Each test checks that the order really was reversed (inbox ProcessedAt of the earlier event > the later one, attempts > 1) before it asserts access.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Late added: the fault matches rows that contain the person's id. Late removal after a re-add: the fault matches rows that contain the group id and not the person's id. Late GroupCreated after GroupDeleted: the fault matches rows that contain the owner id, except rows whose text contains '\"deleted\": true'. That exception relies on Data being stored as jsonb with a property named Deleted (any casing), as data-model.md says.",
+      "rationale": "This is the seam the shared pass chose (ASM-T1). Checking the arrival order stops the tests from passing vacuously.",
+      "consequence_if_wrong": "If Data is stored as text or the property is renamed, the AC-14(c) fault never matches. The order check then fails with a clear precondition message, not a false pass."
+    },
+    {
+      "id": "ASM-T14",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "AC-9 'a user acting inside the window gets today's response' is tested on an IsolatedDatabase host with outbox:startDelay = 1 day. On that host the change is stored but not delivered, so the check is deterministic and does not race the shared host.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "(a) 404 user_not_found \"User with email '<e-mail>' was not found.\"; (b) 400 resources_domain \"Group not found.\"; (c) 403 resources_forbidden \"Access to this group is forbidden.\". Status, code and message are asserted with ErrorResponse, which accepts either error shape. For the positive journeys the test polls the user action every 250 ms and requires success within Eventually.DeliveryWindow (10 s) measured from the triggering request.",
+      "rationale": "The ManagementGroups pass uses the same seam for AC-1 (ASM-T7). Spec AC-9 gives the exact answers.",
+      "consequence_if_wrong": "If startDelay is not read from outbox:startDelay, the inside-window tests may see delivered data and fail. That has the same cause as a failing AC-1 test."
+    },
+    {
+      "id": "ASM-T15",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "AC-8 asserts each of the 11 baseline rows twice: against the literal values in the spec table (row 3 is checked in all three filter forms), and against the live response of a signed-in never-member for the same call. AC-12 waits until 10 s after the removal request and then asserts all 11 rows.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Every AC-8/12/13 test starts with a positive control: before the removal the member gets 200 on rows 1, 2, 3 and 5. AC-13 also checks a second member who stays, and that schema, definitions, instance and values are unchanged in the DB, including UpdatedAt.",
+      "rationale": "Story: the removed person gets exactly what a never-member gets today. tasks.md T022 requires the positive control.",
+      "consequence_if_wrong": "None for the behaviour. If the owner only wants the literal table, the live never-member comparison can be removed."
+    },
+    {
+      "id": "ASM-T16",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "The AC-11 test does not hard-code ADR wording. It checks the required statements with case-insensitive regexes that allow common variants: at-least-once; effect once; out-of-order; one/same transaction; retry; park; 5 attempts; waits of 1, 2, 4 and 8; a version higher/lower rule; residual risk; a removal that keeps access; manual action; accepted.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "The file is found through RepositoryPaths.Root at .specify/decisions/ADR-003-reliable-integration-events.md.",
+      "rationale": "test-designer cannot read .specify/ (ACL), and spec AC-11 lists the content but not the wording.",
+      "consequence_if_wrong": "If the be-writer words a statement outside these variants, the test names the missing statement and its pattern."
+    },
+    {
+      "id": "ASM-T17",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "AC-5/AC-6 on the Resources side use GroupMemberRemoved, a membership event that carries both identifiers and is also the residual-risk case. The AC-6 entry must name the event type and the receiving module in its message or structured properties, not only inside the failure reason, the exception or the logger category. It must also contain the group id, the user id and the stored LastError, and it must be the only Error entry that mentions the group id.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "The fault fails every Resources write that contains the group id. Inbox Attempts must be 5, FailedAt set, ProcessedAt empty, and LastError containing the injected failure text. After 10 more seconds Attempts must still be 5, matched writes must equal 5, the outbox row must still exist, and the copy must be unchanged.",
+      "rationale": "Spec AC-5, AC-6, SC-003 (exactly one error entry).",
+      "consequence_if_wrong": "If the implementation also logs an Error on every failed attempt, this test fails. That is intended under SC-003."
+    },
+    {
+      "id": "ASM-T18",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "T012-RES finished. GroupDeletedHandlerTests: arrange now uses EF factories instead of the ManagementGroups HTTP API (constitution V). The GroupDeleted event carries Version and Data with Deleted = true. The copy is expected to be kept and marked deleted at the new version, not removed. Redelivery must leave instance DeletedAt values, schema count and the copy unchanged. Retagged AC-4 and AC-14. ResourcesUpgradeFromMainTests now seeds the new copy through GroupCopies, with no change to its intent or tag. ResourcesGroupReadModelFactory has a new CreateGroupWithCopyAsync, which seeds the ManagementGroups group (ModuleDataAccess) and its Resources copy at the same version. ResourcesTestClient has new CanReadGroupAsync and IsRefusedReadingGroupAsync.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Rewrite to the new copy shape (ASM-19). No Resources test references the old GroupReadModels / GroupMemberReadModels DbSets or the Core.ReadModels namespace any more, so T034 can delete them.",
+      "rationale": "tasks.md T012 and the shared pass's ASM-T5 open item.",
+      "consequence_if_wrong": "Per DEC-12, ResourcesUpgradeFromMainTests stays red until T033."
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {"build": "PASSED", "unit_tests": "SKIPPED", "format": "SKIPPED"},
+  "notes": "Build: Resources.IntegrationTests and ManagementGroups.IntegrationTests build with 0 errors. Shared.IntegrationTests was not changed in this pass. Red-first: `dotnet test Resources.IntegrationTests --filter \"AC=AC-3|AC=AC-4|AC=AC-5|AC=AC-6|AC=AC-7|AC=AC-8|AC=AC-9|AC=AC-11|AC=AC-12|AC=AC-13|AC=AC-14|AC=AC-15\"` ran 22 tests: 22 failed, 0 passed (trx: Resources.IntegrationTests/TestResults/c2-res-redfirst.trx). Every failure is missing behaviour: (1) the outbox is on but not wired, so sign-up, create group, remove member and delete group return 500 (T025); (2) ManagementGroups member lookup still reads the old user copy, so adding by e-mail returns 404 (T028); (3) the positive controls get 403 because Resources access checks still read the old copies (T033); (4) the ADR file is missing (T029); (5) GroupDeleted does not mark the new copy deleted (T032). The new ManagementGroups Messaging/RetryTests (AC-3) also fails, with 500 on sign-up (T025). AC-2, AC-9 and AC-13 are allowed to be green, but are currently red for the same reasons. The coverage map below covers all 15 ACs. Covered by the ManagementGroups passes: AC-1, AC-2, AC-4 (user copy), AC-5/6 (sign-up) and AC-10. Covered in this pass: AC-3 (RES and MG), AC-4 (RES add and delete cascade, plus GroupDeletedHandlerTests), AC-5/6 (RES removal), AC-7, AC-8, AC-9, AC-11, AC-12, AC-13, AC-14 and AC-15. Pre-existing tests rewritten with an AC tag: GroupDeletedHandlerTests (AC-4, AC-14). ResourcesUpgradeFromMainTests was only re-seeded and keeps its 016 tags. The two .trx files are run artifacts left in each project's TestResults folder (the ACL blocks reading results elsewhere). The conductor can delete them."
+}

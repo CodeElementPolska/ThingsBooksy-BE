@@ -34,8 +34,10 @@ internal sealed class RemoveGroupMemberCommandHandler : ICommandHandler<RemoveGr
         var member = group.Members.FirstOrDefault(x => x.UserId == command.UserId)
             ?? throw new ManagementGroupsDomainException($"User '{command.UserId}' is not a member of this group.");
 
-        group.Members.Remove(member);
+        group.RemoveMember(member);
         await _provider.SaveChangesAsync(cancellationToken);
-        await _messageBroker.PublishAsync(new GroupMemberRemoved(command.GroupId, command.UserId), cancellationToken);
+        await _messageBroker.PublishAsync(
+            new GroupMemberRemoved(command.GroupId, command.UserId) { Version = group.Version, Data = group.ToState() },
+            cancellationToken);
     }
 }

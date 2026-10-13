@@ -230,8 +230,11 @@
           ],
           "methods": [
             "Void Update(UpdateManagementGroupCommand, DateTime)",
+            "Void AddMember(GroupMember)",
+            "Void RemoveMember(GroupMember)",
             "Void Delete(DateTime)",
-            "Void Restore(DateTime)"
+            "Void Restore(DateTime)",
+            "GroupState ToState()"
           ]
         },
         {

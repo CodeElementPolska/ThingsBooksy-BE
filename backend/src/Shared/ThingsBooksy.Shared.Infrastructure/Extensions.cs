@@ -114,13 +114,11 @@ public static class Extensions
         services.AddDomainEvents(assemblies);
         services.AddMessaging(configuration);
         services.AddSecurity(configuration);
-        services.AddOutbox(configuration);
+        services.AddOutbox(configuration, assemblies);
         services.AddPostgres(configuration);
         services.AddSingleton<IClock, UtcClock>();
         services.AddSingleton<IDispatcher, InMemoryDispatcher>();
         services.AddHostedService<DbContextAppInitializer>();
-        services.AddTransactionalDecorators();
-        services.AddLoggingDecorators();
         services.AddControllers()
             .ConfigureApplicationPartManager(manager =>
             {
@@ -139,6 +137,20 @@ public static class Extensions
 
                 manager.FeatureProviders.Add(new InternalControllerFeatureProvider());
             });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Decorates the command and event handlers. Call it after every module has registered its handlers
+    /// (story 017, research.md R1): a decorator only wraps the registrations that exist when it is added.
+    /// Order, innermost first: inbox receiver filter, unit of work (transaction), logging.
+    /// </summary>
+    public static IServiceCollection AddModularDecorators(this IServiceCollection services)
+    {
+        services.AddInboxDecorators();
+        services.AddTransactionalDecorators();
+        services.AddLoggingDecorators();
 
         return services;
     }

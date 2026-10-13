@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,7 +31,8 @@ public static class Extensions
         return services;
     }
 
-    public static IServiceCollection AddOutbox(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddOutbox(this IServiceCollection services, IConfiguration configuration,
+        IEnumerable<Assembly> assemblies)
     {
         var section = configuration.GetSection(SectionName);
         var outboxOptions = section.BindOptions<OutboxOptions>();
@@ -37,16 +40,28 @@ public static class Extensions
 
         services.AddSingleton(new InboxTypeRegistry());
         services.AddSingleton(new OutboxTypeRegistry());
-        services.AddSingleton<IOutboxBroker, OutboxBroker>();
+        services.AddScoped<IOutboxBroker, OutboxBroker>();
         if (!outboxOptions.Enabled)
         {
             return services;
         }
 
-        services.TryDecorate(typeof(IEventHandler<>), typeof(InboxEventHandlerDecorator<>));
+        services.AddSingleton(EventReceiverRegistry.FromAssemblies(assemblies));
+        services.AddSingleton<InboxDelivery>();
         services.AddHostedService<OutboxProcessor>();
         services.AddHostedService<InboxCleanupProcessor>();
         services.AddHostedService<OutboxCleanupProcessor>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// The inbox receiver filter around every event handler registered so far; part of
+    /// <c>AddModularDecorators</c>, which runs after the modules have registered their handlers.
+    /// </summary>
+    public static IServiceCollection AddInboxDecorators(this IServiceCollection services)
+    {
+        services.TryDecorate(typeof(IEventHandler<>), typeof(InboxEventHandlerDecorator<>));
 
         return services;
     }

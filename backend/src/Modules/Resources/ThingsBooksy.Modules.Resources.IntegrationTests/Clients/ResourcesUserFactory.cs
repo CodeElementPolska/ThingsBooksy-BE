@@ -8,18 +8,17 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Npgsql;
 using ThingsBooksy.Shared.Infrastructure.Auth;
-using ThingsBooksy.Shared.Infrastructure.Postgres;
 using ThingsBooksy.Shared.IntegrationTests;
 using ThingsBooksy.Shared.IntegrationTests.Clients;
+using ThingsBooksy.Shared.IntegrationTests.Data;
 
 namespace ThingsBooksy.Modules.Resources.IntegrationTests.Clients;
 
 /// <summary>
-/// Creates authenticated users for Resources integration tests by inserting a row directly
-/// into management_groups.user_read_models via raw SQL (no cross-module type import) and
-/// generating a valid JWT — no dependency on Users or ManagementGroups assemblies.
+/// Creates authenticated users for Resources integration tests by seeding the ManagementGroups user
+/// copy (through <see cref="ModuleDataAccess"/>, no cross-module type import) and generating a valid
+/// JWT — no compile-time dependency on Users or ManagementGroups types.
 /// </summary>
 public sealed class ResourcesUserFactory
 {
@@ -34,16 +33,9 @@ public sealed class ResourcesUserFactory
     {
         var userId = Guid.CreateVersion7();
 
-        var connectionString = GetConnectionString();
-        await using var connection = new NpgsqlConnection(connectionString);
-        await connection.OpenAsync();
-
-        await using var cmd = new NpgsqlCommand(
-            """INSERT INTO management_groups.user_read_models ("Id", "Email") VALUES (@id, @email)""",
-            connection);
-        cmd.Parameters.AddWithValue("id", userId);
-        cmd.Parameters.AddWithValue("email", email.ToLowerInvariant());
-        await cmd.ExecuteNonQueryAsync();
+        // The ManagementGroups user copy (ReadModel<UserData>, story 017 FR-007) is seeded through the
+        // ManagementGroups module's own DbContext and Upsert factory, without importing its types.
+        await new ModuleDataAccess(_factory.Services).SeedUserCopyAsync(userId, email);
 
         using var scope = _factory.Services.CreateScope();
         var authOptions = scope.ServiceProvider.GetRequiredService<IOptions<AuthOptions>>().Value;
@@ -72,12 +64,5 @@ public sealed class ResourcesUserFactory
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenString);
 
         return new AuthenticatedUser(client, userId, email);
-    }
-
-    private string GetConnectionString()
-    {
-        using var scope = _factory.Services.CreateScope();
-        return scope.ServiceProvider
-            .GetRequiredService<IOptions<PostgresOptions>>().Value.ConnectionString;
     }
 }

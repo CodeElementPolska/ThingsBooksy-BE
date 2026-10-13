@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -10,7 +12,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using ThingsBooksy.Modules.Resources.Core.DAL;
 using ThingsBooksy.Modules.Resources.Core.Domain;
-using ThingsBooksy.Modules.Resources.Core.ReadModels;
+using ThingsBooksy.Modules.Resources.Core.DAL.ReadModels;
 using ThingsBooksy.Shared.Infrastructure.Postgres;
 using ThingsBooksy.Shared.IntegrationTests;
 using ThingsBooksy.Shared.IntegrationTests.Clients;
@@ -88,49 +90,43 @@ public class ResourcesTestClient
     // Resources DB helpers — query ResourcesDbContext to assert side-effects
     // -----------------------------------------------------------------------------------------
 
-    internal async Task<GroupReadModel?> GetGroupReadModelFromDbAsync(Guid groupId)
+    /// <summary>
+    /// The group copy (story 017: ReadModel&lt;GroupState&gt; — Id, Version, Data { OwnerId, MemberIds,
+    /// Deleted }) of <paramref name="groupId"/>, or null when Resources has no copy of the group.
+    /// </summary>
+    internal async Task<GroupReadModel?> GetGroupCopyFromDbAsync(Guid groupId)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ResourcesDbContext>();
-        return await db.GroupReadModels
+        return await db.GroupCopies
             .IgnoreQueryFilters()
+            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == groupId);
     }
 
-    internal async Task<List<GroupMemberReadModel>> GetGroupMemberReadModelsFromDbAsync(Guid groupId)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ResourcesDbContext>();
-        return await db.GroupMemberReadModels
-            .IgnoreQueryFilters()
-            .Where(x => x.GroupId == groupId)
-            .ToListAsync();
-    }
-
-    internal async Task<GroupMemberReadModel?> GetGroupMemberReadModelFromDbAsync(Guid groupId, Guid userId)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ResourcesDbContext>();
-        return await db.GroupMemberReadModels
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(x => x.GroupId == groupId && x.UserId == userId);
-    }
-
     // -----------------------------------------------------------------------------------------
-    // Polling helpers — readable wrappers over DB helpers for WaitUntilAsync usage
+    // Polling helpers — readable wrappers over DB helpers for Eventually.WaitUntilAsync
     // -----------------------------------------------------------------------------------------
 
-    internal async Task<bool> GroupReadModelExistsAsync(Guid groupId)
-        => await GetGroupReadModelFromDbAsync(groupId) is not null;
+    internal async Task<bool> GroupCopyExistsAsync(Guid groupId)
+        => await GetGroupCopyFromDbAsync(groupId) is not null;
 
-    internal async Task<bool> GroupReadModelAbsentAsync(Guid groupId)
-        => await GetGroupReadModelFromDbAsync(groupId) is null;
+    internal async Task<bool> GroupCopyDeletedAsync(Guid groupId)
+        => await GetGroupCopyFromDbAsync(groupId) is { Data.Deleted: true };
 
-    internal async Task<bool> GroupMemberReadModelExistsAsync(Guid groupId, Guid userId)
-        => await GetGroupMemberReadModelFromDbAsync(groupId, userId) is not null;
+    internal async Task<bool> GroupCopyHasMemberAsync(Guid groupId, Guid userId)
+        => await GetGroupCopyFromDbAsync(groupId) is { } copy && copy.Data.MemberIds.Contains(userId);
 
-    internal async Task<bool> GroupMemberReadModelAbsentAsync(Guid groupId, Guid userId)
-        => await GetGroupMemberReadModelFromDbAsync(groupId, userId) is null;
+    internal async Task<bool> GroupCopyLacksMemberAsync(Guid groupId, Guid userId)
+        => await GetGroupCopyFromDbAsync(groupId) is { } copy && !copy.Data.MemberIds.Contains(userId);
+
+    /// <summary>True when the caller's <c>GET /resources/schemas?groupId=</c> answers 200 (the caller may read the group).</summary>
+    internal async Task<bool> CanReadGroupAsync(Guid groupId)
+        => (await GetResourceSchemasAsync(groupId)).StatusCode == HttpStatusCode.OK;
+
+    /// <summary>True when the caller's <c>GET /resources/schemas?groupId=</c> answers 403 (the caller may not read the group).</summary>
+    internal async Task<bool> IsRefusedReadingGroupAsync(Guid groupId)
+        => (await GetResourceSchemasAsync(groupId)).StatusCode == HttpStatusCode.Forbidden;
 
     // -----------------------------------------------------------------------------------------
     // Resources HTTP methods — POST /resources/schemas

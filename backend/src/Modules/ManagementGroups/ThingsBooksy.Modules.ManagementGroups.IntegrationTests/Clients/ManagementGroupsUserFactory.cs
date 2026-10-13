@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using ThingsBooksy.Modules.ManagementGroups.Core.DAL;
-using ThingsBooksy.Modules.ManagementGroups.Core.ReadModels;
+using ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels;
 using ThingsBooksy.Shared.Abstractions.Events.Users;
 using ThingsBooksy.Shared.Infrastructure.Auth;
 using ThingsBooksy.Shared.IntegrationTests;
@@ -19,7 +19,7 @@ namespace ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Clients;
 
 /// <summary>
 /// Creates authenticated users for ManagementGroups integration tests by inserting
-/// a UserReadModel directly into the DB and generating a valid JWT — no dependency on Users module.
+/// the user copy (ReadModel&lt;UserData&gt;) directly into the DB and generating a valid JWT — no dependency on Users module.
 /// </summary>
 public sealed class ManagementGroupsUserFactory
 {
@@ -36,8 +36,11 @@ public sealed class ManagementGroupsUserFactory
 
         using var scope = _factory.Services.CreateScope();
 
+        // Story 017 (FR-007, ASM-19): the user copy is ReadModel<UserData> (Id, Version, Data jsonb),
+        // created through its Upsert(UserSignedUp) factory with the event content Version 1 / Data { Email }.
+        var stored = email.ToLowerInvariant();
         var db = scope.ServiceProvider.GetRequiredService<ManagementGroupsDbContext>();
-        db.UserReadModels.Add(UserReadModel.Upsert(new UserSignedUp(userId, email)));
+        db.UserCopies.Add(UserReadModel.Upsert(new UserSignedUp(userId, stored) { Version = 1, Data = new UserData(stored) }));
         await db.SaveChangesAsync();
 
         var authOptions = scope.ServiceProvider.GetRequiredService<IOptions<AuthOptions>>().Value;

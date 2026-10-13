@@ -1,0 +1,95 @@
+{
+  "provenance": {
+    "author_agent": "test-designer",
+    "run_id": "017-inbox-outbox-pattern-test-designer-mg-mv102f3t",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C2",
+    "inputs": [
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "42bc84fb3d520f23f0d63dad94dff11f4ec0639089131f6997defb4889af4203"},
+      {"path": "generated/core-surface.json", "sha256": "b0a766185db53554ee5a5ba08f5f3aafb9ebf495ff4050f9f2578128c7563218"},
+      {"path": "generated/capability-map.json", "sha256": "4882e0cf6c97ea4f4c0d950c2cc915846c7f509e0e21453992656015364d055e"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": ["T013", "T014", "T015"],
+  "tasks_remaining": ["T012", "T018"],
+  "files_changed": [
+    "backend/src/Shared/ThingsBooksy.Shared.IntegrationTests/Clients/UsersTestClient.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DeliveryConfigurationTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DeliveryAfterRestartTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/FailedSaveNoEventTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/DuplicateDeliveryTests.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-T6",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "AC-10 loads each shipped Bootstrapper configuration the way a standard ASP.NET Core host does: appsettings.json, then appsettings.{Environment}.json, then environment variables. For Docker, any outbox__enabled value set in the shipped compose files is applied on top.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "The theory runs Production, Development and Docker, plus every other appsettings.*.json found in the Bootstrapper directory. Compose files are looked up as docker-compose*/compose*.yml|yaml in the repository root and in backend/. The key checked is outbox:enabled. A separate Fact checks the test host's own IConfiguration.",
+      "rationale": "Spec AC-10 and research R5 name these configurations. The test-designer ACL does not allow reading the Bootstrapper files or the compose files, so the test finds them at runtime instead of hard-coding their content.",
+      "consequence_if_wrong": "If the host loads more configuration sources (for example an extra json file) or the compose file sets the flag differently, the theory misses that source and has to be extended."
+    },
+    {
+      "id": "ASM-T7",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "The AC-1 restart test uses IsolatedDatabase with two hosts. The first host sets outbox:startDelay = 1.00:00:00 and gets 3 s in which it must not deliver. Then it is disposed. The second host uses the default configuration and must show the effect within Eventually.DefaultTimeout (12 s) of starting.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "StartDelay is given as a TimeSpan string. Before the stop, the test checks that the stored event is not completed and that ManagementGroups has neither a user copy nor an inbox row for it. After the restart it checks the user copy (EF), the processed inbox row, and a 201 from POST /management-groups/{id}/members by that e-mail. The group and owner are seeded through EF on the second host.",
+      "rationale": "research.md R6 prescribes outbox:startDelay. discovery raw F-1 says OutboxProcessor reads StartDelay as TimeSpan? (default 5 s). The not-delivered-before-stop check stops the test from passing through in-memory delivery on the first host.",
+      "consequence_if_wrong": "If the default startDelay plus the poll interval ends up above about 10 s, the wait after the restart has to grow."
+    },
+    {
+      "id": "ASM-T8",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "AC-2 makes the save fail through the existing DbWriteFault trigger, not a SaveChanges interceptor. It asserts only that the response is not a success, not a specific status code.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Two scenarios. (1) AddMember with the member row write failing in management_groups: no member row, the group version is unchanged, no outbox row mentions the group or the member, and after the 10 s window the Resources group copy is unchanged and Resources has no GroupMemberAdded inbox row. (2) Sign-up with the user row write failing in users: no Users outbox row with the e-mail, and after 10 s ManagementGroups has no user copy and no UserSignedUp inbox row.",
+      "rationale": "The spec defines no response for a failed save; it only states that nothing is stored or delivered. DbWriteFault was built by the shared pass for exactly this purpose (ASM-T1).",
+      "consequence_if_wrong": "If the owner wants a specific status for a failed save, add a status assertion."
+    },
+    {
+      "id": "ASM-T9",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "AC-4 for the user copy creates the second delivery by clearing SentAt of the completed Users outbox row. It treats the redelivery as done when SentAt is set again. 'Applied once' means: exactly one user copy with unchanged Id/Version/Data, one inbox row whose ProcessedAt is unchanged from the first delivery, LastError and FailedAt null, and no new Error log entry naming the user.",
+      "bucket": "ASSUME",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true},
+      "default_chosen": "Use SentAt as 'completed' (data-model.md OutboxMessage) and the inbox ProcessedAt as the processed-once marker.",
+      "rationale": "tasks.md T018 prescribes this arrange, and data-model.md says SentAt now means 'completed'.",
+      "consequence_if_wrong": "If completion is stored elsewhere, the redelivery wait in the test has to change. The assertions stay the same."
+    },
+    {
+      "id": "ASM-T10",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "UsersTestClient now takes any WebApplicationFactory<Program> (the shared fixture still converts implicitly), so the restart test can sign up on a second host.",
+      "bucket": "NO_ASK",
+      "evidence": "backend/src/Shared/ThingsBooksy.Shared.IntegrationTests/ThingsBooksyWebAppFactory.cs:25 (ThingsBooksyWebAppFactory : WebApplicationFactory<Program>); Shared, MG and Resources integration test projects build with 0 errors.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    },
+    {
+      "id": "ASM-T11",
+      "made_by": "test-designer",
+      "phase": "C2",
+      "statement": "T012-MG was already done by the shared pass: ManagementGroupsUserFactory and ManagementGroupsTestClient seed and read UserCopies (ReadModel<UserData>) and the Resources group copy. No ManagementGroups test still references UserReadModels. T012 and T018 stay in tasks_remaining only because their Resources halves belong to the res pass.",
+      "bucket": "NO_ASK",
+      "evidence": "Grep of ManagementGroups.IntegrationTests for UserReadModels|GroupReadModel finds nothing; runs/017-inbox-outbox-pattern/impl/test-designer.C2.shared/result.json files_changed lists both MG client files.",
+      "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {"build": "PASSED", "unit_tests": "SKIPPED", "format": "SKIPPED"},
+  "notes": "Build: ManagementGroups.IntegrationTests, Shared.IntegrationTests and Resources.IntegrationTests all build with 0 errors. Red-first run: dotnet test MG.IntegrationTests --filter \"AC=AC-1|AC=AC-2|AC=AC-4|AC=AC-10\" gave 8 tests, 6 failed, 2 passed. Failed: AC-1 restart (sign-up returns 500 with the outbox on; T025 not done); AC-4 MG duplicate (same 500); AC-10 theory Production, Development and Docker (each resolves outbox:enabled to False; T027 not done); AC-2 AddMember (the request fails before the member write reaches the database, because member lookup does not yet read the new user copy - T028; tasks.md allows AC-2 to be red or green, and it should go green after T028). Passed: AC-2 sign-up save failure (tasks.md header allows AC-2 to be green before the behaviour exists) and AC-10 StartTestHost_WithItsConfiguration_HasReliableDeliveryEnabled (the test host sets outbox:enabled=true itself, T011a). Because the AC-10 test-host Fact is green, red-first-prover has to accept AC-10 as red when at least one AC-10 test is red; the three appsettings theory cases are red. AC-5/AC-6 for the sign-up event are covered by the shared pass's MG Messaging/ParkingTests.cs; I did not change or run it. No pre-existing MG test changed its expectation in this pass; EventPublishingTests DeleteGroup was already re-tagged AC-14 by the shared pass."
+}

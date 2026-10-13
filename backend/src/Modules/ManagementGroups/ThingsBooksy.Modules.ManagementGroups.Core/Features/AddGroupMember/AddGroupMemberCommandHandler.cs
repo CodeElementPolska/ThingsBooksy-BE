@@ -51,8 +51,10 @@ internal sealed class AddGroupMemberCommandHandler : ICommandHandler<AddGroupMem
             throw new ManagementGroupsDomainException("User is already a member of this group.");
 
         var member = GroupMember.Create(command, userReadModel.Id, _clock.CurrentDate());
-        group.Members.Add(member);
+        group.AddMember(member);
         await _provider.SaveChangesAsync(cancellationToken);
-        await _messageBroker.PublishAsync(new GroupMemberAdded(command.GroupId, userReadModel.Id), cancellationToken);
+        await _messageBroker.PublishAsync(
+            new GroupMemberAdded(command.GroupId, userReadModel.Id) { Version = group.Version, Data = group.ToState() },
+            cancellationToken);
     }
 }

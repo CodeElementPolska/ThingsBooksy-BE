@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Humanizer;
@@ -6,11 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ThingsBooksy.Shared.Abstractions.Messaging;
-using ThingsBooksy.Shared.Abstractions.Modules;
 using ThingsBooksy.Shared.Abstractions.Time;
-using ThingsBooksy.Shared.Infrastructure.Contexts;
-using ThingsBooksy.Shared.Infrastructure.Messaging.Contexts;
-using ThingsBooksy.Shared.Infrastructure.Messaging.Dispatchers;
 using ThingsBooksy.Shared.Infrastructure.Serialization;
 
 namespace ThingsBooksy.Shared.Infrastructure.Messaging.Outbox;
@@ -19,35 +16,31 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
 {
     private readonly T _dbContext;
     private readonly DbSet<OutboxMessage> _set;
-    private readonly IMessageContextRegistry _messageContextRegistry;
     private readonly IMessageContextProvider _messageContextProvider;
     private readonly IClock _clock;
-    private readonly IModuleClient _moduleClient;
-    private readonly IAsyncMessageDispatcher _asyncMessageDispatcher;
+    private readonly InboxDelivery _inboxDelivery;
     private readonly IJsonSerializer _jsonSerializer;
     private readonly ILogger<EfOutbox<T>> _logger;
-    private readonly bool _useAsyncDispatcher;
 
     public bool Enabled { get; }
 
-    public EfOutbox(T dbContext, IMessageContextRegistry messageContextRegistry,
-        IMessageContextProvider messageContextProvider, IClock clock, IModuleClient moduleClient,
-        IAsyncMessageDispatcher asyncMessageDispatcher, IJsonSerializer jsonSerializer,
-        IOptions<MessagingOptions> messagingOptions, IOptions<OutboxOptions> outboxOptions, ILogger<EfOutbox<T>> logger)
+    public EfOutbox(T dbContext, IMessageContextProvider messageContextProvider, IClock clock, InboxDelivery inboxDelivery,
+        IJsonSerializer jsonSerializer, IOptions<OutboxOptions> outboxOptions, ILogger<EfOutbox<T>> logger)
     {
         _dbContext = dbContext;
         _set = dbContext.Set<OutboxMessage>();
-        _messageContextRegistry = messageContextRegistry;
         _messageContextProvider = messageContextProvider;
         _clock = clock;
-        _moduleClient = moduleClient;
-        _asyncMessageDispatcher = asyncMessageDispatcher;
+        _inboxDelivery = inboxDelivery;
         _jsonSerializer = jsonSerializer;
-        _useAsyncDispatcher = messagingOptions.Value.UseAsyncDispatcher;
         _logger = logger;
         Enabled = outboxOptions.Value.Enabled;
     }
 
+    /// <summary>
+    /// Adds the messages to this module's DbContext without saving (story 017, research.md R1): they are
+    /// saved and committed by the unit of work of the command being handled, together with its change.
+    /// </summary>
     public async Task SaveAsync(params IMessage[] messages)
     {
         var module = _dbContext.GetModuleName();
@@ -87,10 +80,14 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
         }
 
         await _set.AddRangeAsync(outboxMessages);
-        await _dbContext.SaveChangesAsync();
-        _logger.LogInformation($"Saved {outboxMessages.Length} messages to the outbox ('{module}').");
+        _logger.LogInformation($"Added {outboxMessages.Length} messages to the outbox ('{module}'), saved with the unit of work.");
     }
 
+    /// <summary>
+    /// Delivers every uncompleted stored message, oldest first, to its receiving modules (story 017,
+    /// research.md R2). A message is completed (<see cref="OutboxMessage.SentAt"/>) once every receiver has
+    /// processed or parked it; until then it is offered again on the next run.
+    /// </summary>
     public async Task PublishUnsentAsync()
     {
         var module = _dbContext.GetModuleName();
@@ -100,7 +97,7 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
             return;
         }
 
-        var unsentMessages = await _set.Where(x => x.SentAt == null).ToListAsync();
+        var unsentMessages = await _set.Where(x => x.SentAt == null).OrderBy(x => x.CreatedAt).ToListAsync();
         if (!unsentMessages.Any())
         {
             _logger.LogTrace($"No unsent messages found in outbox ('{module}').");
@@ -111,41 +108,36 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
         foreach (var outboxMessage in unsentMessages)
         {
             var type = Type.GetType(outboxMessage.Type);
-            var message = _jsonSerializer.Deserialize(outboxMessage.Data, type) as IMessage;
+            var message = type is null ? null : _jsonSerializer.Deserialize(outboxMessage.Data, type) as IMessage;
             if (message is null)
             {
-                _logger.LogError($"Invalid message type in outbox ('{module}'): '{type.Name}', name: '{outboxMessage.Name}', " +
+                _logger.LogError($"Invalid message type in outbox ('{module}'): '{outboxMessage.Type}', name: '{outboxMessage.Name}', " +
                                  $"ID: '{outboxMessage.Id}' ('{module}').");
                 continue;
             }
 
-            var messageId = outboxMessage.Id;
-            var correlationId = outboxMessage.CorrelationId;
-            var sentAt = _clock.CurrentDate();
-            var name = message.GetType().Name.Underscore();
-            _messageContextRegistry.Set(message, new MessageContext(messageId, new Context(correlationId, outboxMessage.TraceId,
-                new IdentityContext(outboxMessage.UserId))));
-
-            _logger.LogInformation("Publishing a message from outbox ('{Module}'): {Name} [Message ID: {MessageId}, Correlation ID: {CorrelationId}]...",
-                module, name, messageId, correlationId);
-
-            if (_useAsyncDispatcher)
+            try
             {
-                await _asyncMessageDispatcher.PublishAsync(message);
+                if (!await _inboxDelivery.DeliverAsync(outboxMessage, message))
+                {
+                    continue;
+                }
             }
-            else
+            catch (Exception exception)
             {
-                await _moduleClient.PublishAsync(message);
+                _logger.LogError(exception, "There was an error when delivering a message from outbox ('{Module}'): {Name} [Message ID: {MessageId}].",
+                    module, outboxMessage.Name, outboxMessage.Id);
+                continue;
             }
 
-            outboxMessage.SentAt = sentAt;
-            _set.Update(outboxMessage);
+            outboxMessage.SentAt = _clock.CurrentDate();
+            await _dbContext.SaveChangesAsync();
+            _logger.LogInformation("Completed a message from outbox ('{Module}'): {Name} [Message ID: {MessageId}, Correlation ID: {CorrelationId}].",
+                module, outboxMessage.Name, outboxMessage.Id, outboxMessage.CorrelationId);
         }
-
-        await _dbContext.SaveChangesAsync();
     }
 
-    public async Task CleanupAsync(DateTime? to = null)
+    public async Task CleanupAsync(DateTime? to = null, Func<IReadOnlyCollection<Guid>, Task<IReadOnlyCollection<Guid>>>? findParked = null)
     {
         var module = _dbContext.GetModuleName();
         if (!Enabled)
@@ -156,6 +148,14 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
 
         var dateTo = to ?? _clock.CurrentDate();
         var sentMessages = await _set.Where(x => x.SentAt != null && x.CreatedAt <= dateTo).ToListAsync();
+
+        // A message parked by any receiver is kept (story 017, ASM-17).
+        if (sentMessages.Any() && findParked is not null)
+        {
+            var parked = (await findParked(sentMessages.Select(x => x.Id).ToList())).ToHashSet();
+            sentMessages = sentMessages.Where(x => !parked.Contains(x.Id)).ToList();
+        }
+
         if (!sentMessages.Any())
         {
             _logger.LogTrace($"No sent messages found in outbox ('{module}') till: {dateTo}.");

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Clients;
 using ThingsBooksy.Shared.IntegrationTests;
+using ThingsBooksy.Shared.IntegrationTests.Waiting;
 using Xunit;
 
 namespace ThingsBooksy.Modules.ManagementGroups.IntegrationTests;
@@ -64,9 +65,8 @@ public class DeleteManagementGroupTests : IntegrationTestBase
     // T070 — deleting a group cascades to the Resources module via the GroupDeleted event:
     //         all resource schemas are hard-deleted and all resource instances are soft-deleted.
     //
-    // The cascade is driven by the AsyncDispatcherJob in-process background service;
-    // assertions poll until the side-effect is visible or a 3-second deadline elapses —
-    // the same pattern used by EventPublishingTests.
+    // The cascade is driven by background delivery of the event; assertions poll with the
+    // shared Eventually helper until the side-effect is visible (story 017, F-9).
     [Fact]
     public async Task DeleteManagementGroup_CascadesToResourceInstancesAndSchemas()
     {
@@ -76,11 +76,10 @@ public class DeleteManagementGroupTests : IntegrationTestBase
         // Arrange — create group; wait for GroupCreated event to replicate to Resources
         var groupId = await ownerClient.CreateGroupAndGetIdAsync("Cascade Test Group");
 
-        var groupReadModelCreated = await WaitUntilAsync(
-            () => ownerClient.ResourcesGroupReadModelExistsAsync(groupId),
-            maxAttempts: 50);
-        Assert.True(groupReadModelCreated,
-            "Pre-condition failed: Resources.GroupReadModel not populated after group creation.");
+        var groupCopyCreated = await Eventually.WaitUntilAsync(
+            () => ownerClient.ResourcesGroupCopyExistsAsync(groupId));
+        Assert.True(groupCopyCreated,
+            "Pre-condition failed: the Resources group copy was not created after group creation.");
 
         // Arrange — create 2 resource schemas and 3 resource instances via the Resources API
         // (use factory's HTTP client which carries the owner's JWT)
@@ -134,38 +133,19 @@ public class DeleteManagementGroupTests : IntegrationTestBase
         // Allow up to 5 seconds (50 * 100 ms) — the async dispatcher can take slightly longer
         // when the factory is cold or when several resource rows are involved.
 
-        var allSchemasDeleted = await WaitUntilAsync(
-            () => ownerClient.ResourcesAllResourceSchemasDeletedAsync(groupId),
-            maxAttempts: 50);
+        var allSchemasDeleted = await Eventually.WaitUntilAsync(
+            () => ownerClient.ResourcesAllResourceSchemasDeletedAsync(groupId));
         Assert.True(allSchemasDeleted,
             "Resources.ResourceSchemas were not hard-deleted after GroupDeleted event — cascade failed.");
 
-        var allInstancesSoftDeleted = await WaitUntilAsync(
-            () => ownerClient.ResourcesAllResourceInstancesSoftDeletedAsync(groupId),
-            maxAttempts: 50);
+        var allInstancesSoftDeleted = await Eventually.WaitUntilAsync(
+            () => ownerClient.ResourcesAllResourceInstancesSoftDeletedAsync(groupId));
         Assert.True(allInstancesSoftDeleted,
             "Resources.ResourceInstances were not soft-deleted after GroupDeleted event — cascade failed.");
 
         // The raw instance rows still exist (soft-delete), but total count is unchanged
         var instanceCountAfterDelete = await ownerClient.ResourcesResourceInstanceCountAsync(groupId);
         Assert.Equal(3, instanceCountAfterDelete);
-    }
-
-    // Polling helper — retries the condition every 100 ms for up to 3 seconds
-    private static async Task<bool> WaitUntilAsync(
-        Func<Task<bool>> condition,
-        int maxAttempts = 30,
-        int intervalMs = 100)
-    {
-        for (var i = 0; i < maxAttempts; i++)
-        {
-            if (await condition())
-                return true;
-
-            await Task.Delay(intervalMs);
-        }
-
-        return false;
     }
 
     // DTO for deserialising created resource id

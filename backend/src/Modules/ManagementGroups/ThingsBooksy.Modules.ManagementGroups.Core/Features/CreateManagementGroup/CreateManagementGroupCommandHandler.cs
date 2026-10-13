@@ -46,6 +46,8 @@ internal sealed class CreateManagementGroupCommandHandler : ICommandHandler<Crea
         await _provider.AddAsync(group, cancellationToken);
         await _provider.SaveChangesAsync(cancellationToken);
         _httpContextAccessor.HttpContext?.Items.TryAdd(CreatedGroupIdKey, group.Id);
-        await _messageBroker.PublishAsync(new GroupCreated(group.Id, group.OwnerId), cancellationToken);
+        await _messageBroker.PublishAsync(
+            new GroupCreated(group.Id, group.OwnerId) { Version = group.Version, Data = group.ToState() },
+            cancellationToken);
     }
 }

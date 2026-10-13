@@ -1,53 +1,36 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Humanizer;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using ThingsBooksy.Shared.Abstractions.Events;
-using ThingsBooksy.Shared.Abstractions.Messaging;
+using ThingsBooksy.Shared.Infrastructure.Postgres;
 
 namespace ThingsBooksy.Shared.Infrastructure.Messaging.Outbox;
 
+/// <summary>
+/// Innermost event handler decorator (story 017, research.md R2). While the inbox delivers a stored event
+/// to one receiving module (<see cref="UnitOfWorkScope.Module"/> set by <see cref="InboxDelivery"/>),
+/// only that module's handlers run, inside that module's inbox transaction. Outside an inbox delivery
+/// every handler runs as before.
+/// </summary>
 [Decorator]
 public class InboxEventHandlerDecorator<T> : IEventHandler<T> where T : class, IEvent
 {
     private readonly IEventHandler<T> _handler;
-    private readonly IServiceProvider _serviceProvider;
-    private readonly IMessageContextProvider _messageContextProvider;
-    private readonly InboxTypeRegistry _inboxTypeRegistry;
-    private readonly bool _enabled;
+    private readonly UnitOfWorkScope _unitOfWorkScope;
 
-    public InboxEventHandlerDecorator(IEventHandler<T> handler, IServiceProvider serviceProvider,
-        IMessageContextProvider messageContextProvider, InboxTypeRegistry inboxTypeRegistry,
-        IOptions<OutboxOptions> options)
+    public InboxEventHandlerDecorator(IEventHandler<T> handler, UnitOfWorkScope unitOfWorkScope)
     {
         _handler = handler;
-        _serviceProvider = serviceProvider;
-        _messageContextProvider = messageContextProvider;
-        _inboxTypeRegistry = inboxTypeRegistry;
-        _enabled = options.Value.Enabled;
+        _unitOfWorkScope = unitOfWorkScope;
     }
 
-    public async Task HandleAsync(T @event, CancellationToken cancellationToken = default)
+    public Task HandleAsync(T @event, CancellationToken cancellationToken = default)
     {
-        if (_enabled)
+        var receivingModule = _unitOfWorkScope.Module;
+        if (!string.IsNullOrWhiteSpace(receivingModule) && _handler.GetType().GetModuleName() != receivingModule)
         {
-            var inboxType = _inboxTypeRegistry.Resolve<T>();
-            if (inboxType is null)
-            {
-                await _handler.HandleAsync(@event, cancellationToken);
-                return;
-            }
-
-            using var scope = _serviceProvider.CreateScope();
-            var inbox = (IInbox)_serviceProvider.GetRequiredService(inboxType);
-            var context = _messageContextProvider.Get(@event);
-            var name = @event.GetType().Name.Underscore();
-            await inbox.HandleAsync(context.MessageId, name, () => _handler.HandleAsync(@event, cancellationToken));
-            return;
+            return Task.CompletedTask;
         }
 
-        await _handler.HandleAsync(@event, cancellationToken);
+        return _handler.HandleAsync(@event, cancellationToken);
     }
 }

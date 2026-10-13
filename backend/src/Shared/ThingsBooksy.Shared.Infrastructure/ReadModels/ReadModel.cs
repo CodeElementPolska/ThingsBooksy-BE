@@ -21,5 +21,13 @@ public abstract class ReadModel<TData> where TData : class
     /// an event with a lower or equal version changes nothing.
     /// </summary>
     public void Apply(IReadModelEvent<TData> @event)
-        => throw new NotImplementedException("ReadModel.Apply is implemented in story 017 task T028.");
+    {
+        if (@event.Version <= Version)
+        {
+            return;
+        }
+
+        Version = @event.Version;
+        Data = @event.Data;
+    }
 }

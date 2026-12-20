@@ -1,9 +1,9 @@
 {
   "story": "017-inbox-outbox-pattern",
   "branch": "017-inbox-outbox-pattern",
-  "computed_at": "2026-12-20T13:31:02.211Z",
-  "phase": "C3b",
-  "phase_status": "NOT_STARTED",
+  "computed_at": "2026-12-20T13:44:25.293Z",
+  "phase": "C4",
+  "phase_status": "PASSED",
   "gates": {
     "G1": {
       "status": "PASSED",
@@ -16,18 +16,20 @@
       "at": "2026-10-09T09:34:38.894Z"
     },
     "G2b": {
-      "status": "WAITING_OWNER",
-      "at": "2026-12-20T12:30:27.433Z"
+      "status": "PASSED",
+      "answer_ref": "toolu_01Y33MvuKxQUutCEAJfzLbGS",
+      "at": "2026-12-20T13:40:51.265Z"
     },
     "G3": {
       "status": "PENDING"
     }
   },
   "artifacts": {
-    "ac-matrix.json": "8dd55f01d31ca1a6f30fb3975dd7c6d6c7e419e80e1b44c0fccb6daf9de4a1ef",
+    "ac-matrix.json": "895f4d0398230b88f647e7ec82c4d5e29d621c3d0a022ec6344fea9f0d717415",
     "baseline.json": "1b95194f91e5e4e799453e9104bbbd9270eb549a9144845ff301ddc5ee2120bb",
     "capability-report.jsonl": "ef45dade8e076922c3ecc5d9d37c9790b628dbc7c70147836c816a6a1df58d15",
     "contract-delta.overlay.json": "5d9b713a3aabbee29002ae864f675440fa31127ecb9d6595c7bb7a3e363b7e2b",
+    "contract-diff.json": "d09635a045598d2fe358d6ce4f6e446f69637cba0c240b9f2e1be238b1c70619",
     "contract-next.json": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79",
     "critique/premortem-critic.json": "500a77f641072fede06e0b07d49c1fdc9495cdfd628ffffb1fd21196c47fa625",
     "critique/scope-critic.json": "9ee65e50e71043ed403825dc9fcf9781ad78a583101e18c1cd08b8ff87ba5287",
@@ -61,6 +63,7 @@
     "discovery/round-2.md": "d132ed4cd5a1ed741ca0b7fea124ca382a8511ecf763e3a4373228cea6b8df7d",
     "discovery/round-3.md": "26dbfdfd222084b342b2bdd9d50b0ed32af00868241948b32a882293c8604b72",
     "discovery/round-4.md": "f95fddaf094498a2b2390716eedf6c2697e0d70f7e189d9c5baddbc516f6ca45",
+    "gate.json": "729d9a144ddb2773ca0abf6e4f6e5581c68bf8325e86943f8990e0d00abe0dec",
     "impl/be-writer.C3a.mg/result.json": "0b80bc379c93f55d54186e4a4cb92829c14c17bfe6c192329bb10cbba3d74d84",
     "impl/be-writer.C3a.res/result.json": "1b008f48e34ffd372502fb21ce3705a6905b973fe1692611833ed87a9aa937ff",
     "impl/be-writer.C3a.shared/result.json": "af40e025734ee3fbe0b80db61ebb2614307c1c08770fa397ff897e86a1696138",
@@ -73,7 +76,7 @@
     "impl/test-designer.C2.res/result.json": "9dce8ee5992558fcacc416251148525eb41d340cc7c4c5d148030949061a4835",
     "impl/test-designer.C2.shared/result.json": "4c2150a5f9e6b4accd5f12ddc3a9609de79703703ba041fa636e6c0c54c8d032",
     "issue-body.md": "84544d57adead00beea0a714cb63e24d252ea78dd99044606d385cffe73b9429",
-    "journal.jsonl": "f97dc4465d38ffa90685cb849197f10450bb1965907d2fbfa5945a85351638a1",
+    "journal.jsonl": "8e8955aca7e10b440562ae5f6ddd5211f34add88753bd751c11abbcccc275de8",
     "migration-check.json": "207f7c0fbbe8774a09b61541198c43ebf8868e5cabfbfe647c08947a7072d69f",
     "prompts/be-writer-behaviour.mg.json": "6f9795c0ec9b406f77cd0cde37cd0f904d27445cda2a24fc5653e4fc878d9c26",
     "prompts/be-writer-behaviour.mg.md": "f5d78bff3d019a098e4f9ac3cf88b40399ac08958e672a5e95531e2b4dc5f3c3",
@@ -159,9 +162,7 @@
   "open_items": {
     "decisions_open": [],
     "hard_list_assumptions_without_decision": [],
-    "blockers": [
-      "G2B-MIGRATION"
-    ],
+    "blockers": [],
     "disputes": [],
     "unspecified_behaviour": []
   },

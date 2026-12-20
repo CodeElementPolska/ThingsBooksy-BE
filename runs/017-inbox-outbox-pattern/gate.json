@@ -1,0 +1,70 @@
+{
+  "story": "017-inbox-outbox-pattern",
+  "status": "GREEN",
+  "steps": [
+    {
+      "name": "migration",
+      "status": "PASSED",
+      "detail": "migration-check DESTRUCTIVE (G2b PASSED for this migration)",
+      "ms": 84
+    },
+    {
+      "name": "build",
+      "status": "PASSED",
+      "ms": 13211
+    },
+    {
+      "name": "format",
+      "status": "PASSED",
+      "ms": 16513
+    },
+    {
+      "name": "arch-tests",
+      "status": "SKIPPED",
+      "detail": "deferred epic: docs/backlog/deferred-static-analysis-sonarqube.md",
+      "ms": 0
+    },
+    {
+      "name": "tests",
+      "status": "PASSED",
+      "detail": "255 passed",
+      "ms": 109164
+    },
+    {
+      "name": "fe-build",
+      "status": "SKIPPED",
+      "detail": "story does not touch UI and no frontend changes since baseline",
+      "ms": 0
+    },
+    {
+      "name": "fe-test",
+      "status": "SKIPPED",
+      "detail": "story does not touch UI and no frontend changes since baseline",
+      "ms": 0
+    },
+    {
+      "name": "swagger",
+      "status": "PASSED",
+      "detail": "generated/ refreshed",
+      "ms": 6245
+    },
+    {
+      "name": "contract",
+      "status": "PASSED",
+      "detail": "contract-diff: CLEAR — missing 0, unspecified 0, response drift 0, breaking 0 → runs\\017-inbox-outbox-pattern\\contract-diff.json",
+      "ms": 1118
+    },
+    {
+      "name": "ac-matrix",
+      "status": "PASSED",
+      "detail": "ac-matrix: 15 AC expected, 51 tagged tests, uncovered: none → runs\\017-inbox-outbox-pattern\\ac-matrix.json",
+      "ms": 122
+    },
+    {
+      "name": "test-hash",
+      "status": "PASSED",
+      "ms": 12
+    }
+  ],
+  "ms": 146577
+}

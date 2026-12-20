@@ -103,8 +103,21 @@ The owner does not remember ids. In everything the owner reads (chat, AskUserQue
 - **Features:** the agent fleet v4, three sessions per story, each started fresh from the repo root in PowerShell (not from inside a running Claude session):
   1. **Session A — business:** `claude --agent scrum` on the branch the story should grow from (normally `main`). Shapes the story with the owner, allocates `NNN-slug`, creates the branch and `runs/NNN-slug/story.md`, ends with gate G1 and the GitHub Story issue.
   2. **Session B — discovery:** `claude --agent dev-analyst` on the story branch. Facts from `code-researcher`/`impact-analyst`, owner decisions via `AskUserQuestion` + `tools/fleet/decide.js`, writes `specs/NNN-slug/` (spec, plan, tasks via `/speckit-plan` and `/speckit-tasks`; `/speckit-clarify` and `/speckit-analyze` only as lint; `/speckit-implement` is never used), ends with gate G2.
-  3. **Session C — delivery:** a plain session acting as conductor by `docs/agent-fleet-v4/runbook-delivery.md` (phases C1–C6: skeleton → migration by the developer → blind acceptance tests → behaviour → gate → sighted tests → review rounds → guards → DoD → G3). Agents get the PATH to a prompt built by `tools/fleet/prompt-builder.js`; scripts decide between phases; the owner decides only through `decide.js`; commits only with the owner's explicit yes.
+  3. **Session C — delivery:** a plain session acting as conductor by `docs/agent-fleet-v4/runbook-delivery.md` (phases C1–C6: skeleton → migration by the developer → blind acceptance tests → behaviour → gate → sighted tests → review rounds → guards → DoD → G3). Agents get the PATH to a prompt built by `tools/fleet/prompt-builder.js`; scripts decide between phases; the owner decides only through `decide.js`; commits follow "Commits and pushes" below.
   Story id = `NNN-slug` = branch = `specs/NNN-slug/` = `runs/NNN-slug/`. `runs/` and `generated/` are committed (provenance). Never run `dotnet ef database update` from an agent.
+
+---
+
+## Commits and pushes
+
+The main session (conductor or persona) commits and pushes to the **feature branch** on its own, without asking (owner, 2026-12-20).
+
+- **Condition:** the work is verified as good. The backend builds and the tests for the changed area are green, or, inside a story, the current phase's exit condition in the runbook is met (blind acceptance tests are expected to be red). Docs-only changes need a read-through of the diff.
+- **If it is not verified:** do not commit. Say what fails and leave the changes in the working tree.
+- **Before each commit:** review `git status` and the diff; stage only files that belong to the change, no secrets.
+- **Afterwards:** tell the owner in plain words what was committed and pushed, and the test result.
+- **Never without the owner's explicit yes:** commit or push to `main`, merge, force-push, rewrite pushed history, delete branches.
+- Worker agents never commit. The owner's gates (story, discovery package, migration, final acceptance) still need the owner's answer.
 
 ---
 

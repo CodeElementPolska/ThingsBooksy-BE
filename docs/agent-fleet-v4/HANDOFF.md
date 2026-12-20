@@ -23,7 +23,7 @@ Sam stan, bez historii. Historia i defekty: dziennik w `tools/fleet/README.md`. 
 6. **Kolejność w dostawie:** `status.js` → `baseline.js` (przed C3a!) → C3a → migracja (użytkownik) → `migration-check.js` (REVIEW/DESTRUCTIVE → AskUserQuestion nazywające migrację + `decide.js --gate G2b`) → C2 → `red-first-prover` → C3b → `gate` → `coverage-gaps` → C4b. `gate`/`dod`/`closer` nigdy w discovery.
 7. **Wynik agenta** zapisuj do `runs/<story>/impl/<agent>.<faza>/result.json`, waliduj `validate.js --schema result`, porównaj `files_changed` z `git status -- backend frontend`.
 8. **Decyzje właściciela**: tylko `decide.js` (z `--answer-ref latest` po AskUserQuestion). Bramki: `decide.js --gate G2|G2b|G3 --status PASSED|REJECTED`; G2b wymaga odpowiedzi nowszej niż `migration-check.json`, nazywającej migrację (sha8) i zgodnej ze statusem — gate i status porównują `migration_sha`.
-9. **Commity tylko po wyraźnym „tak"**; użytkownik chce widzieć, co wchodzi. Wiadomości commitów po angielsku, rozmowa po polsku.
+9. **Commit i push na gałąź story bez pytania, gdy praca jest zweryfikowana; nigdy na `main`** (zasada „Commits and pushes” w `CLAUDE.md`). Po fakcie napisz użytkownikowi, co weszło. Wiadomości commitów po angielsku, rozmowa po polsku.
 10. **Heredoc w Bash tool** z backtickami/apostrofami potrafi się wywrócić — pisz skrypty plikiem (Write) i uruchamiaj `node plik.js`.
 
 ## Otwarte sprawy projektowe (nie decyzje właściciela)

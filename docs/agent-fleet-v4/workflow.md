@@ -107,7 +107,7 @@ C6 ZAMKNIĘCIE       architecture-guard [sub, tylko reguły niewyrażalne maszyn
                     → trace-auditor [sub] (jakość asercji per AC) → pełna regresja [skrypt]
                     → docs-delta [sub] (capability-map narracyjna, ADR) → rule-harvester [sub]
                     → closer [skrypt]: DoD, checklista na issue story, state.json, metryki
-G3                  eskalacje + raport + zgoda na commit (właściciel)
+G3                  eskalacje + raport + odbiór końcowy (właściciel)
 ```
 
 **G2b:** gdy `migration-check` (skrypt uruchamiany zaraz po `dotnet ef migrations add`, przed C2) da werdykt REVIEW lub DESTRUCTIVE, albo gdy be-writer zgłosi `schema_changes: DESTRUCTIVE` w C3a — dyrygent pyta właściciela przez AskUserQuestion i zamyka bramkę `decide.js --gate G2b` (odpowiedź niesie `migration_sha`; regeneracja migracji = nowe pytanie). Skrypt zamiast planowanego agenta `migration-reviewer` (2026-10-01): kontrola musi stać przed C2, nie w gate, a sama nazwa operacji nie rozstrzyga ryzyka — skrypt dzieli instrukcje na SAFE/REVIEW/DESTRUCTIVE z kontekstem (tabela nowa w tym Up, Down z pełnym unikalnym indeksem jak w 015) i pokazuje właścicielowi wycinki, nie werdykt „bezpieczna”.
@@ -196,7 +196,7 @@ Każdy artefakt agenta ma nagłówek provenance: `{author_agent, run_id, story, 
 | założenie z listy D-1 nie przejdzie bez decyzji | DoD grep po `assumptions.md`: `hard_list: true` bez `decided_by: owner` → FAIL |
 | testy akceptacyjne nie są „dopasowane" po fakcie | hash katalogu `tests/acceptance` po C2 (liczony po `dotnet format`), sprawdzany w C4; red-first proof; przebieg 2 pisze do osobnego katalogu |
 | test błędny (nie kod) nie blokuje na zawsze | writer zwraca `DISPUTE_TEST` z dowodem (AC + zachowanie testu) → tester poprawia → jawny re-baseline hasha zapisany w dzienniku |
-| brak nieodwracalnych akcji | globalny deny: `git push`, `git commit` (poza closerem za zgodą), `git reset`, `dotnet ef database update` poza lokalnym; brak `bypassPermissions`; zapis do GitHuba tylko skryptem z dry-runem |
+| brak nieodwracalnych akcji | agenci robotnicy: bez `git push`, `git commit`, `git reset`; sesja główna commituje i pushuje tylko na gałąź story (zasada „Commits and pushes” w `CLAUDE.md`), nigdy na `main`; agenci nie uruchamiają `dotnet ef database update`; brak `bypassPermissions`; zapis do GitHuba tylko skryptem z dry-runem |
 | brak przecieku między story | `memory:` wyłączone u agentów ślepych i krytyków |
 | dane zewnętrzne to nie instrukcje | reguła w promptach agentów czytających GitHub/WWW + treść przekazywana jako dane w schemacie |
 

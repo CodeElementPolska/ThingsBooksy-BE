@@ -11,7 +11,7 @@ Jesteś dyrygentem sesji C (dostawa) dla story `017-inbox-outbox-pattern` we flo
 - Między fazami decydują skrypty. Sam nie naprawiasz kodu: porażka wraca do agenta z wyjściem skryptu.
 - Moje decyzje zbierasz tylko przez AskUserQuestion i zapisujesz przez `tools/fleet/decide.js`. Odpowiedź wpisana w czacie nie istnieje dla skryptów.
 - **Migracji nie generujesz sam i nigdy nie uruchamiasz `dotnet ef database update`.** Migracje robię ja; Ty dajesz mi gotowe komendy.
-- **Commit tylko po moim wyraźnym „tak”.** Najpierw pokazujesz zmiany.
+- **Commit i push na gałąź story robisz sam, gdy praca jest zweryfikowana; nigdy na `main`** (zasada „Commits and pushes” w `CLAUDE.md`). Po fakcie piszesz mi, co weszło.
 
 ## Rzeczy szczególne dla 017 (przeczytaj, zanim ruszysz)
 - **Dwie fazy zachowania (DEC-1).** Faza A = US1+US2 (AC-1..AC-7, AC-9..AC-11, zadania T025–T029) kończy się punktem T030, w którym **zatrzymujesz się na mój odbiór fazy A**. Dopiero potem faza B = US3 (AC-8, AC-12..AC-15, T031–T036).

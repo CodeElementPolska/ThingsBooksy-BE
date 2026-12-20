@@ -121,6 +121,19 @@ The main session (conductor or persona) commits and pushes to the **feature bran
 
 ---
 
+## Pull request when the task is finished
+
+When the whole task is finished, verified and pushed, the main session opens a pull request from the feature branch to `main` on its own, without asking (owner, 2026-12-20).
+
+- **Finished means:** for a story, the owner has given the final acceptance (G3) and the closing commit is pushed; for work outside a story, everything the owner asked for is done and the tests are green. A checkpoint or WIP push in the middle of a task does not open a PR.
+- **One PR per branch:** if an open PR already exists, use it and update its description.
+- **Content:** title and description in English: what changes for the user of the app, main technical changes, test results, migrations to run, known follow-ups, and `Closes #<issue>` when the story has an issue. No bare ids.
+- **The last line of the final chat message is the full PR link.**
+- **Tool:** the GitHub MCP server (`create_pull_request`). If it is unavailable, say so plainly, do not claim the PR exists, and end with `https://github.com/CodeElementPolska/ThingsBooksy-BE/compare/main...<branch>?expand=1` plus the ready title and description.
+- **Merging stays with the owner.**
+
+---
+
 ## Testing policy
 
 - Integration tests: EF Core, migrations, DB. Projects: `{Module}.IntegrationTests` under each module (Arrange = seed via EF + domain factories, Act = HTTP, Assert = re-read via EF).

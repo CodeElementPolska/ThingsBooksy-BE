@@ -1,0 +1,7 @@
+{
+  "ask_about_risky_migrations": false,
+  "reason": "The application is not deployed; only local development databases exist. Set to true before the first deployment.",
+  "decided_by": "owner",
+  "decided_at": "2026-12-20",
+  "answer_ref": "toolu_01Y33MvuKxQUutCEAJfzLbGS (runs/017-inbox-outbox-pattern/journal.jsonl)"
+}

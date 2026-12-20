@@ -14,6 +14,9 @@
 // DropIndex (harmless) while its real risk sat in Down() (an unfiltered unique index). Hence buckets with context.
 // Known, documented simplification: a Down() that drops an object Up() created is SAFE even though a rollback would
 // lose rows written after deployment — rollbacks are the owner's manual, local operation (constitution VI).
+// Owner policy (2026-12-20): tools/fleet/owner-policy.json with `ask_about_risky_migrations: false` waives the question
+// while the application is not deployed. Classification and printed statements stay; g2b_required becomes false and the
+// report carries g2b_waived. Missing or unreadable policy, or any other value ⇒ the question is required.
 // Usage: node tools/fleet/migration-check.js --story NNN-slug [--commit <sha>] [--dry-run] [--print]
 // Exit 0 NO_MIGRATION/CLEAR · 5 G2B_REQUIRED (REVIEW or DESTRUCTIVE) · 1 usage / no baseline / MODEL_CHANGED_NO_MIGRATION
 import fs from 'node:fs';
@@ -299,9 +302,12 @@ function main() {
   const claimRank = { NONE: 0, ADDITIVE: 1, DESTRUCTIVE: 2 };
   const claim = claims.reduce((m, c) => (claimRank[c.schema_changes] ?? -1) > (claimRank[m] ?? -1) ? c.schema_changes : m, null);
   const claimMismatch = claim !== null && ((verdict === 'NO_MIGRATION' && claim !== 'NONE') || ((verdict === REVIEW || verdict === DESTRUCTIVE) && claim === 'NONE') || (verdict === DESTRUCTIVE && claim !== 'DESTRUCTIVE'));
-  const g2bRequired = verdict === REVIEW || verdict === DESTRUCTIVE || claim === 'DESTRUCTIVE';
+  const risky = verdict === REVIEW || verdict === DESTRUCTIVE || claim === 'DESTRUCTIVE';
+  let policy = null; try { policy = JSON.parse(fs.readFileSync(process.env.FLEET_OWNER_POLICY || path.join(HERE, 'owner-policy.json'), 'utf8')); } catch { /* fail-safe: ask */ }
+  const waived = risky && policy?.ask_about_risky_migrations === false && policy?.decided_by === 'owner' && !!policy?.answer_ref;
+  const g2bRequired = risky && !waived;
 
-  const report = { story, commit, files, verdict, migration_sha: sha, g2b_required: g2bRequired, be_writer_claims: claims, be_writer_claim: claim, be_writer_claim_note: 'forecast made by be-writer in C3a before the migration file existed (it cannot see Down() risks)', claim_mismatch: claimMismatch, computed_at: new Date().toISOString(), hash_version: HASH_VERSION };
+  const report = { story, commit, files, verdict, migration_sha: sha, g2b_required: g2bRequired, ...(waived ? { g2b_waived: { reason: policy.reason, answer_ref: policy.answer_ref } } : {}), be_writer_claims: claims, be_writer_claim: claim, be_writer_claim_note: 'forecast made by be-writer in C3a before the migration file existed (it cannot see Down() risks)', claim_mismatch: claimMismatch, computed_at: new Date().toISOString(), hash_version: HASH_VERSION };
   if (!args['dry-run']) {
     const jp = path.join(runDir, 'journal.jsonl');
     const journal = readJsonl(jp); // read BEFORE writing the report, so a broken journal cannot leave a report without its GATE_OPEN
@@ -315,12 +321,13 @@ function main() {
   }
   const say = args.print ? console.error : console.log; // --print keeps stdout for the JSON; the human summary goes to stderr
   if (args.print) console.log(JSON.stringify(report, null, 2));
-  say(`migration-check: ${verdict}${g2bRequired ? ' → G2b REQUIRED' : ''} (${files.length} migration file(s) since ${String(commit).slice(0, 8)}; migration_sha ${sha.slice(0, 8)})${claim ? `; be-writer forecast ${claim}${claimMismatch ? ' — MISMATCH' : ''}` : ''}`);
+  say(`migration-check: ${verdict}${g2bRequired ? ' → G2b REQUIRED' : waived ? ' → owner question WAIVED (owner-policy.json: application not deployed)' : ''} (${files.length} migration file(s) since ${String(commit).slice(0, 8)}; migration_sha ${sha.slice(0, 8)})${claim ? `; be-writer forecast ${claim}${claimMismatch ? ' — MISMATCH' : ''}` : ''}`);
   for (const f of files) {
     say(`  ${f.path} [${f.change}] → ${f.verdict}${f.note ? ' — ' + f.note : ''}`);
     for (const side of ['up', 'down']) for (const o of f[side]) if (o.bucket !== SAFE) say(`    ${side.toUpperCase()} :${o.line} ${o.op} [${o.bucket}]${o.note ? ' — ' + o.note : ''}\n      ${o.snippet.replace(/\n/g, '\n      ')}`);
   }
   if (verdict === 'MODEL_CHANGED_NO_MIGRATION') say(`  model snapshot changed (${snapshots.map(s => path.basename(s.path)).join(', ')}) but no migration — run dotnet ef migrations add`);
+  if (waived) say('  next: list the statements above in plain words in the summary for the owner; no question is needed');
   if (g2bRequired) say(`  next: AskUserQuestion with the statements above — the question and the options must name migration ${sha.slice(0, 8)}\n        (options: "Akceptuję migrację ${sha.slice(0, 8)}" / "Odrzucam migrację ${sha.slice(0, 8)}"; a chat answer is not journaled), then\n        node tools/fleet/decide.js --story ${story} --gate G2b --status PASSED|REJECTED --answer-ref latest`);
   process.exit(verdict === 'MODEL_CHANGED_NO_MIGRATION' ? 1 : g2bRequired ? 5 : 0);
 }

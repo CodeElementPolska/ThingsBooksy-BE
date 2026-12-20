@@ -73,6 +73,8 @@ const downOps = r => r.down.map(o => `${o.op}:${o.bucket}`);
     '20260423113315_Init.cs': 'CLEAR', '20260511001231_InitResources.cs': 'CLEAR', '20260422122355_InitialCreate.cs': 'CLEAR',
     '20260514124150_AddTokenRevocations.cs': 'CLEAR', '20260511133835_AddDescriptionToResourceInstance.cs': 'CLEAR',
     '20260514155140_AddResourceTypeUniqueAndCursorIndexes.cs': 'REVIEW', '20260514155109_AddGroupOwnerNameUniqueIndex.cs': 'REVIEW', '20260928111659_SoftDeleteResourceTypeUniqueIndex.cs': 'REVIEW',
+    '20261007131957_RenameResourceTypeToResourceSchema.cs': 'REVIEW', '20261009113053_ReliableIntegrationEvents.cs': 'CLEAR',
+    '20261220122742_ReliableIntegrationEvents.cs': 'DESTRUCTIVE', '20261220122757_ReliableIntegrationEvents.cs': 'DESTRUCTIVE',
   };
   const ls = spawnSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).stdout.split('\n').filter(isMigrationFile);
   check('golden set covers every migration in the repo', ls.length === Object.keys(expected).length && ls.every(p => path.basename(p) in expected), ls.map(p => path.basename(p)).join(','));
@@ -156,7 +158,8 @@ const downOps = r => r.down.map(o => `${o.op}:${o.bucket}`);
 // 10. CLI on a synthetic story dir in this repo (cleaned up): REVIEW + GATE_OPEN idempotency, NO_MIGRATION + claim mismatch, no baseline
 {
   const story = '998-mc-test'; const runDir = path.join(REPO, 'runs', story);
-  const run = a => spawnSync(process.execPath, [SCRIPT, '--story', story, ...a], { cwd: REPO, encoding: 'utf8' });
+  // default runs use no policy file, so the result does not depend on the owner's current choice
+  const run = (a, policy = path.join(runDir, 'no-policy.json')) => spawnSync(process.execPath, [SCRIPT, '--story', story, ...a], { cwd: REPO, encoding: 'utf8', env: { ...process.env, FLEET_OWNER_POLICY: policy } });
   const mig015 = 'backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Migrations/Migrations/20260928111659_SoftDeleteResourceTypeUniqueIndex.cs';
   const added = spawnSync('git', ['log', '--format=%H', '--diff-filter=A', '--', mig015], { cwd: REPO, encoding: 'utf8' }).stdout.trim().split('\n').pop();
   try {
@@ -167,11 +170,16 @@ const downOps = r => r.down.map(o => `${o.op}:${o.bucket}`);
     fs.writeFileSync(path.join(runDir, 'baseline.json'), JSON.stringify({ story, commit: `${added}^`, at: '2026-10-01T00:00:00.000Z' }));
     const r1 = run(['--print']);
     let rep = null; try { rep = JSON.parse(r1.stdout); } catch { /* reported */ }
-    check('CLI: 015 migration since baseline → exit 5, REVIEW, g2b_required, report + GATE_OPEN written', r1.status === 5 && rep?.verdict === 'REVIEW' && rep?.g2b_required === true && fs.existsSync(path.join(runDir, 'migration-check.json')) && fs.readFileSync(path.join(runDir, 'journal.jsonl'), 'utf8').includes('"GATE_OPEN"'), `exit=${r1.status} ${rep?.verdict} ${r1.stderr.slice(0, 120)}`);
-    check('CLI: --print keeps stdout as JSON and sends the human summary to stderr', /migration-check: REVIEW/.test(r1.stderr) && !/migration-check: REVIEW/.test(r1.stdout));
+    const risky = ['REVIEW', 'DESTRUCTIVE']; // later stories add migrations after the 015 baseline, so the overall verdict may grow
+    check('CLI: 015 migration since baseline → exit 5, risky verdict, g2b_required, report + GATE_OPEN written', r1.status === 5 && risky.includes(rep?.verdict) && rep?.g2b_required === true && fs.existsSync(path.join(runDir, 'migration-check.json')) && fs.readFileSync(path.join(runDir, 'journal.jsonl'), 'utf8').includes('"GATE_OPEN"'), `exit=${r1.status} ${rep?.verdict} ${r1.stderr.slice(0, 120)}`);
+    check('CLI: --print keeps stdout as JSON and sends the human summary to stderr', /migration-check: (REVIEW|DESTRUCTIVE)/.test(r1.stderr) && !/migration-check: /.test(r1.stdout));
     check('CLI: report shape', rep && ['story', 'commit', 'files', 'verdict', 'migration_sha', 'g2b_required', 'be_writer_claims', 'be_writer_claim', 'be_writer_claim_note', 'claim_mismatch', 'computed_at', 'hash_version'].every(k => k in rep) && rep.files[0].sha256?.length === 64 && rep.hash_version === 2, Object.keys(rep || {}).join(','));
     run([]);
     check('CLI: GATE_OPEN is idempotent per migration_sha', (fs.readFileSync(path.join(runDir, 'journal.jsonl'), 'utf8').match(/"GATE_OPEN"/g) || []).length === 1);
+    const pol = path.join(runDir, 'policy.json'); const withPolicy = o => { fs.writeFileSync(pol, typeof o === 'string' ? o : JSON.stringify(o)); const r = run(['--dry-run', '--print'], pol); let j = null; try { j = JSON.parse(r.stdout); } catch { /* reported */ } return { r, j }; };
+    const w1 = withPolicy({ ask_about_risky_migrations: false, decided_by: 'owner', answer_ref: 'x', reason: 'r' });
+    check('policy: owner waiver → exit 0, verdict kept, statements still printed, g2b_waived recorded', w1.r.status === 0 && risky.includes(w1.j?.verdict) && w1.j?.g2b_required === false && w1.j?.g2b_waived?.answer_ref === 'x' && /WAIVED/.test(w1.r.stderr) && /\[REVIEW\]/.test(w1.r.stderr), `exit=${w1.r.status}`);
+    for (const [name, o] of [['ask = true', { ask_about_risky_migrations: true, decided_by: 'owner', answer_ref: 'x' }], ['no answer_ref', { ask_about_risky_migrations: false, decided_by: 'owner' }], ['not decided by the owner', { ask_about_risky_migrations: false, decided_by: 'conductor', answer_ref: 'x' }], ['broken JSON', '{']]) { const w = withPolicy(o); check(`policy: ${name} → question still required`, w.r.status === 5 && w.j?.g2b_required === true && !w.j?.g2b_waived, `exit=${w.r.status}`); }
     fs.mkdirSync(path.join(runDir, 'impl', 'be-writer.C3a'), { recursive: true });
     fs.writeFileSync(path.join(runDir, 'impl', 'be-writer.C3a', 'result.json'), JSON.stringify({ status: 'DONE', schema_changes: 'ADDITIVE' }));
     const r2 = run(['--commit', 'HEAD', '--dry-run', '--print']);

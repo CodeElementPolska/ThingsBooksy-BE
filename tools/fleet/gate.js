@@ -72,7 +72,7 @@ go = go && step('migration', () => {
     if (a.status !== 'PASSED') return { status: 'FAILED', detail: 'G2b REJECTED — regenerate the migration and rerun migration-check' };
     if (a.migration_sha !== mc.migration_sha) return { status: 'FAILED', detail: 'G2b answer is for another migration (migration_sha mismatch) — ask again for this one' };
   }
-  return { status: 'PASSED', detail: `migration-check ${mc.verdict}${mc.g2b_required ? ' (G2b PASSED for this migration)' : ''}` };
+  return { status: 'PASSED', detail: `migration-check ${mc.verdict}${mc.g2b_required ? ' (G2b PASSED for this migration)' : mc.g2b_waived ? ' (owner question waived: application not deployed)' : ''}` };
 });
 go = go && step('build', () => { const r = run('dotnet', ['build', 'backend/ThingsBooksy.slnx', '--nologo', '-v', 'q']); return r.status === 0 ? { status: 'PASSED' } : { status: 'FAILED', detail: tail(r) }; });
 go = go && step('format', () => { const r = run('dotnet', ['format', 'backend/ThingsBooksy.slnx', '--verify-no-changes', '--no-restore']); return r.status === 0 ? { status: 'PASSED' } : { status: 'FAILED', detail: tail(r) || 'formatting differences' }; });

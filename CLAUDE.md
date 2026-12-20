@@ -32,7 +32,7 @@ All other rules (entity encapsulation, naming, DI pattern, schema isolation, etc
 - Run: `dotnet run --project backend/src/Bootstrapper/ThingsBooksy.Bootstrapper`
 - Test all: `dotnet test backend/ThingsBooksy.slnx` (target a specific `.csproj` for faster feedback)
 - Format: `dotnet format backend/ThingsBooksy.slnx` — also runs automatically on staged `.cs` files via Husky.NET pre-commit hook (`.husky/task-runner.json`). Run manually only when iterating mid-session before a commit.
-- EF migration add: `dotnet ef migrations add {Name} --project backend/src/Modules/{Module}/{Module}.Migrations --startup-project backend/src/Bootstrapper/ThingsBooksy.Bootstrapper --context {Module}DbContext`. The main session creates, removes and regenerates migrations itself (owner, 2026-12-20); worker agents never do. It reads the generated `Up`/`Down` and runs the tests before committing. A migration that can lose data still needs the owner's yes.
+- EF migration add: `dotnet ef migrations add {Name} --project backend/src/Modules/{Module}/{Module}.Migrations --startup-project backend/src/Bootstrapper/ThingsBooksy.Bootstrapper --context {Module}DbContext`. The main session creates, removes and regenerates migrations itself (owner, 2026-12-20); worker agents never do. It reads the generated `Up`/`Down` and runs the tests before committing. While the application is not deployed, migrations that lose data need no question (`tools/fleet/owner-policy.json`); say in the summary what they drop. Before the first deployment, set the policy back to asking.
 - EF migration apply (dev only): `dotnet ef database update --project ... --startup-project ...` — integration tests apply migrations automatically via `ThingsBooksyWebAppFactory`; manual `database update` is needed only for local Docker DB.
 - PowerShell scripts: call `powershell.exe -File ...` (`pwsh` is not on PATH in Git Bash).
 
@@ -117,7 +117,7 @@ The main session (conductor or persona) commits and pushes to the **feature bran
 - **Before each commit:** review `git status` and the diff; stage only files that belong to the change, no secrets.
 - **Afterwards:** tell the owner in plain words what was committed and pushed, and the test result.
 - **Never without the owner's explicit yes:** commit or push to `main`, merge, force-push, rewrite pushed history, delete branches.
-- Worker agents never commit. The owner's gates (story, discovery package, migration, final acceptance) still need the owner's answer.
+- Worker agents never commit. The owner's gates (story, discovery package, final acceptance; migration only when `owner-policy.json` says to ask) still need the owner's answer.
 
 ---
 

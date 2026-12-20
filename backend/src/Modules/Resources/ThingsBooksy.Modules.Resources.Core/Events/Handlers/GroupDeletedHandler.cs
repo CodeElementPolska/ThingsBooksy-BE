@@ -36,14 +36,9 @@ internal sealed class GroupDeletedHandler : IEventHandler<GroupDeleted>
             .Where(x => x.GroupId == @event.GroupId)
             .ExecuteDeleteAsync(cancellationToken);
 
-        // Remove group read-model if present (idempotent — null guard)
-        var groupReadModel = await _dbContext.GroupReadModels
-            .FirstOrDefaultAsync(x => x.Id == @event.GroupId, cancellationToken);
-
-        if (groupReadModel is not null)
-        {
-            _dbContext.GroupReadModels.Remove(groupReadModel);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
+        // The group copy is kept and marked deleted (Data.Deleted = true, higher version), so a late
+        // "group created" or membership event never makes the group usable again (story 017, AC-14).
+        await _dbContext.ApplyGroupEventAsync(@event, cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

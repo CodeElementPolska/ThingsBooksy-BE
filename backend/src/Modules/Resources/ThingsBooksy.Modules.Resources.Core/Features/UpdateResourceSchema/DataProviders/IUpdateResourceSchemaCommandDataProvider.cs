@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using ThingsBooksy.Modules.Resources.Core.DAL.ReadModels;
 using ThingsBooksy.Modules.Resources.Core.Domain;
-using ThingsBooksy.Modules.Resources.Core.ReadModels;
 using ThingsBooksy.Shared.Abstractions.DataProviders;
 
 namespace ThingsBooksy.Modules.Resources.Core.Features.UpdateResourceSchema;

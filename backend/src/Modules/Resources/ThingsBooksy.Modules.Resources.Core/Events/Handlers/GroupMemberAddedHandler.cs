@@ -1,8 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using ThingsBooksy.Modules.Resources.Core.DAL;
-using ThingsBooksy.Modules.Resources.Core.ReadModels;
 using ThingsBooksy.Shared.Abstractions.Events;
 using ThingsBooksy.Shared.Abstractions.Events.ManagementGroups;
 
@@ -19,16 +17,7 @@ internal sealed class GroupMemberAddedHandler : IEventHandler<GroupMemberAdded>
 
     public async Task HandleAsync(GroupMemberAdded @event, CancellationToken cancellationToken = default)
     {
-        var exists = await _dbContext.GroupMemberReadModels
-            .AnyAsync(x => x.GroupId == @event.GroupId && x.UserId == @event.UserId, cancellationToken);
-
-        if (exists)
-        {
-            return;
-        }
-
-        var readModel = GroupMemberReadModel.Upsert(@event);
-        await _dbContext.GroupMemberReadModels.AddAsync(readModel, cancellationToken);
+        await _dbContext.ApplyGroupEventAsync(@event, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

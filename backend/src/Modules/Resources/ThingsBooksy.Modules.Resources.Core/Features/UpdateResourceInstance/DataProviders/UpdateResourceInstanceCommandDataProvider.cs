@@ -20,8 +20,12 @@ internal sealed class UpdateResourceInstanceCommandDataProvider : IUpdateResourc
             .Include(x => x.PropertyValues)
             .FirstOrDefaultAsync(x => x.Id == instanceId, ct);
 
-    public Task<bool> IsOwnerAsync(Guid groupId, Guid userId, CancellationToken ct)
-        => _dbContext.GroupReadModels.AnyAsync(g => g.Id == groupId && g.OwnerId == userId, ct);
+    // Owner status comes from the group copy, loaded by its key (story 017, FR-010).
+    public async Task<bool> IsOwnerAsync(Guid groupId, Guid userId, CancellationToken ct)
+    {
+        var group = await _dbContext.GroupCopies.AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId, ct);
+        return group is not null && group.IsOwner(userId);
+    }
 
     public Task<List<ResourcePropertyDefinition>> GetPropertyDefinitionsAsync(Guid resourceSchemaId, CancellationToken ct)
         => _dbContext.ResourcePropertyDefinitions.Where(d => d.ResourceSchemaId == resourceSchemaId).ToListAsync(ct);

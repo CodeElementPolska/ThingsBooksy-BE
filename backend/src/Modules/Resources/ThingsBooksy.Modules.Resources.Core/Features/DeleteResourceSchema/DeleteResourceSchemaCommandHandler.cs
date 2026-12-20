@@ -34,7 +34,7 @@ internal sealed class DeleteResourceSchemaCommandHandler : ICommandHandler<Delet
 
         var group = await _dataProvider.GetGroupAsync(resourceSchema.GroupId, cancellationToken);
 
-        if (group is null || group.OwnerId != command.RequesterId)
+        if (group is null || !group.IsOwner(command.RequesterId))
             throw new ResourcesForbiddenException("Only the group owner may delete a resource schema.");
 
         var now = _clock.CurrentDate();

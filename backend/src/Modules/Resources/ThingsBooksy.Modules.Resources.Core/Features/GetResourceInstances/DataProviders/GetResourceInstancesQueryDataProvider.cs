@@ -16,11 +16,18 @@ internal sealed class GetResourceInstancesQueryDataProvider : IGetResourceInstan
     public GetResourceInstancesQueryDataProvider(ResourcesDbContext dbContext)
         => _dbContext = dbContext;
 
-    public Task<bool> IsOwnerAsync(Guid groupId, Guid userId, CancellationToken ct)
-        => _dbContext.GroupReadModels.AnyAsync(g => g.Id == groupId && g.OwnerId == userId, ct);
+    // Owner and member status come from the group copy, loaded by its key (story 017, FR-010).
+    public async Task<bool> IsOwnerAsync(Guid groupId, Guid userId, CancellationToken ct)
+    {
+        var group = await _dbContext.GroupCopies.AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId, ct);
+        return group is not null && group.IsOwner(userId);
+    }
 
-    public Task<bool> IsMemberAsync(Guid groupId, Guid userId, CancellationToken ct)
-        => _dbContext.GroupMemberReadModels.AnyAsync(m => m.GroupId == groupId && m.UserId == userId, ct);
+    public async Task<bool> IsMemberAsync(Guid groupId, Guid userId, CancellationToken ct)
+    {
+        var group = await _dbContext.GroupCopies.AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId, ct);
+        return group is not null && group.IsMember(userId);
+    }
 
     public Task<ResourceSchema?> GetResourceSchemaAsync(Guid resourceSchemaId, CancellationToken ct)
         => _dbContext.ResourceSchemas.FirstOrDefaultAsync(t => t.Id == resourceSchemaId, ct);

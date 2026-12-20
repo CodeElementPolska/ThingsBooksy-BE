@@ -36,7 +36,7 @@ internal sealed class CreateResourceSchemaCommandHandler : ICommandHandler<Creat
         if (string.IsNullOrWhiteSpace(command.Name))
             throw new ResourcesDomainException("Resource schema name cannot be empty.");
 
-        if (group.OwnerId != command.CallerId)
+        if (!group.IsOwner(command.CallerId))
             throw new ResourcesForbiddenException("Only the group owner may create a resource schema.");
 
         var normalizedName = command.Name.Trim();

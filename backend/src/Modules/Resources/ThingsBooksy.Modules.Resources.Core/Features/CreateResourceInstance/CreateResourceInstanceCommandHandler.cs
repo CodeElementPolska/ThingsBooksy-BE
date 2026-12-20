@@ -38,7 +38,7 @@ internal sealed class CreateResourceInstanceCommandHandler : ICommandHandler<Cre
         if (group is null)
             throw new ResourcesDomainException("Group not found.");
 
-        if (group.OwnerId != command.CallerId)
+        if (!group.IsOwner(command.CallerId))
             throw new ResourcesForbiddenException("Only the group owner may create a resource instance.");
 
         if (string.IsNullOrWhiteSpace(command.Name))

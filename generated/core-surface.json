@@ -452,7 +452,10 @@
           "factories": [
             "Upsert(IReadModelEvent\u003CGroupState\u003E event)"
           ],
-          "methods": []
+          "methods": [
+            "Boolean IsOwner(Guid)",
+            "Boolean IsMember(Guid)"
+          ]
         },
         {
           "name": "ResourcesDbContext",

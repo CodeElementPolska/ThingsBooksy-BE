@@ -30,7 +30,7 @@ internal sealed class UpdateResourceSchemaCommandHandler : ICommandHandler<Updat
 
         var group = await _dataProvider.GetGroupAsync(resourceSchema.GroupId, cancellationToken);
 
-        if (group is null || group.OwnerId != command.RequesterId)
+        if (group is null || !group.IsOwner(command.RequesterId))
             throw new ResourcesForbiddenException("Only the group owner may update a resource schema.");
 
         var normalizedName = command.Name.Trim();

@@ -1,0 +1,66 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-res-mv6fxw7l",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3b",
+    "inputs": [
+      {"path": "specs/017-inbox-outbox-pattern/spec.md", "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"},
+      {"path": "specs/017-inbox-outbox-pattern/plan.md", "sha256": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e"},
+      {"path": "specs/017-inbox-outbox-pattern/tasks.md", "sha256": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"},
+      {"path": "specs/017-inbox-outbox-pattern/data-model.md", "sha256": "6b318e2bd59ee715d24c4aa28401dd5e20778014e21b071a55c28713633dd0e7"},
+      {"path": "specs/017-inbox-outbox-pattern/contracts/events.md", "sha256": "f7b6e8fd3047741a3408bca9fa9b90829b72d1c56d18500bb25f5e9383ca3712"},
+      {"path": "runs/017-inbox-outbox-pattern/story.md", "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"},
+      {"path": "runs/017-inbox-outbox-pattern/contract-next.json", "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl", "sha256": "534e984acd031ae77cad5ed4356e63388e6bdc4ad2cad3dc2a9a2f05697dd770"},
+      {"path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl", "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317"},
+      {"path": "runs/017-inbox-outbox-pattern/tests/red-first.json", "sha256": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83"},
+      {"path": "runs/017-inbox-outbox-pattern/ac-matrix.json", "sha256": "8dd55f01d31ca1a6f30fb3975dd7c6d6c7e419e80e1b44c0fccb6daf9de4a1ef"}
+    ],
+    "schema_version": "1"
+  },
+  "status": "DISPUTE_TEST",
+  "tasks_completed": ["T032", "T033"],
+  "tasks_remaining": ["T034"],
+  "files_changed": [
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ReadModels/GroupReadModel.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupCopyUpdates.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupCreatedHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupMemberAddedHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupMemberRemovedHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupDeletedHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceSchema/DataProviders/CreateResourceSchemaCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceSchema/DataProviders/ICreateResourceSchemaCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceSchema/CreateResourceSchemaCommandHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceSchema/DataProviders/UpdateResourceSchemaCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceSchema/DataProviders/IUpdateResourceSchemaCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceSchema/UpdateResourceSchemaCommandHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceSchema/DataProviders/DeleteResourceSchemaCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceSchema/DataProviders/IDeleteResourceSchemaCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceSchema/DeleteResourceSchemaCommandHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceInstance/DataProviders/CreateResourceInstanceCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceInstance/DataProviders/ICreateResourceInstanceCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceInstance/CreateResourceInstanceCommandHandler.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceInstance/DataProviders/DeleteResourceInstanceCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceInstance/DataProviders/UpdateResourceInstanceCommandDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceSchema/DataProviders/GetResourceSchemaQueryDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceSchemas/DataProviders/GetResourceSchemasQueryDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceInstances/DataProviders/GetResourceInstancesQueryDataProvider.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceInstance/DataProviders/GetResourceInstanceQueryDataProvider.cs"
+  ],
+  "assumptions": [
+    {"id": "ASM-W1", "made_by": "be-writer", "phase": "C3b", "statement": "Access checks load the group copy by primary key and evaluate the owner, member and deleted rules in memory (GroupReadModel.IsOwner / IsMember); GetGroupAsync returns null for a copy marked deleted.", "bucket": "NO_ASK", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}, "evidence": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl:13 (ASM-13: deleted copy == missing copy) and :16 (ASM-16: PK load + in-memory check); data-model.md 'Access rule'"},
+    {"id": "ASM-W2", "made_by": "be-writer", "phase": "C3b", "statement": "The GroupDeleted cascade (soft-delete instances, hard-delete schemas) runs on every delivery whatever the copy's version, because it is idempotent; only the copy update is version-guarded.", "bucket": "NO_ASK", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}, "evidence": "specs/017-inbox-outbox-pattern/tasks.md T032 ('GroupDeleted additionally keeps today's cascade ... which is idempotent'); GroupDeletedHandlerTests.GroupDeletedHandler_RedeliveredEvent_IsNoOp green"},
+    {"id": "ASM-W3", "made_by": "be-writer", "phase": "C3b", "statement": "Any of the four group events creates the copy when none exists (not only GroupCreated); later events apply only with a higher version.", "bucket": "NO_ASK", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}, "evidence": "specs/017-inbox-outbox-pattern/data-model.md 'State transitions' ('(none) --event v1..n--> copy(v=n) create from any first event'); spec FR-009"},
+    {"id": "ASM-W4", "made_by": "be-writer", "phase": "C3b", "statement": "T034 (removal of the old copy entities) was not done in this run and is left for a separate step right before the developer's T035.", "bucket": "ASSUME", "score": {"hard_list": false, "reversible_cheaply": true, "visible_effect": false, "has_recommendation": true}, "default_chosen": "Leave T034 for a dedicated run (Resources + ManagementGroups) immediately followed by T035", "rationale": "Half of T034 is in ManagementGroups.Core, which is outside this run's module (Resources). Removing the Resources entities also changes the model before the migration is regenerated, which turns two pre-existing tests red until T035 (ResourcesUpgradeFromMainTests: MigrateResourcesDatabase_AfterAllMigrations_ModelHasNoPendingChanges and StartApplication_OnDatabaseAtLastMigrationOfMain_UpgradesAnswersAndHasNoPendingModelChanges assert HasPendingModelChanges() == false). After T032/T033 nothing in Resources.Core reads GroupReadModels or GroupMemberReadModels any more. What is left: delete Core/ReadModels/GroupReadModel.cs and GroupMemberReadModel.cs, DAL/Configurations/GroupReadModelConfiguration.cs and GroupMemberReadModelConfiguration.cs, and the two DbSets plus the using in ResourcesDbContext.cs. Keep DAL.ReadModels.GroupReadModel and the DbSet name GroupCopies, because the tests use them. Do the same for the MG user copy.", "consequence_if_wrong": "If the conductor wanted T034 in this run, it needs one more short be-writer run (only deletions) before T035."}
+  ],
+  "decisions_needed": [],
+  "dispute": {
+    "target_id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.MembershipOrderingTests.DeleteGroup_WhenGroupCreatedEventArrivesAfterGroupDeletedEvent_GroupStaysDeletedInResources",
+    "argument": "The test fails in its own helper, not in the behaviour. At MembershipOrderingTests.cs:182 it calls ModuleDataAccess.GetManagementGroupVersionAsync(groupId) for a group that was just deleted through DELETE /management-groups/{id}. That helper (backend/src/Shared/ThingsBooksy.Shared.IntegrationTests/Data/ModuleDataAccess.cs:241-247) enumerates db.Set<ManagementGroup>() without IgnoreQueryFilters. ManagementGroup has had a soft-delete query filter since before this story (ManagementGroupConfiguration.cs:16 HasQueryFilter(x => x.DeletedAt == null)), so the deleted group is filtered out and .Single(...) throws 'Sequence contains no matching element'. Every behavioural assertion before line 182 passes: both events were processed, GroupCreated was processed after GroupDeleted (AssertArrivedInReverseOrderAsync), the copy exists and copy.Data.Deleted is true (line 181). Making this pass in production code would mean dropping the ManagementGroups soft-delete filter. That would make deleted groups visible again and change existing responses (FR-012), and it is outside this module. The fix belongs in the test helper: read the group with IgnoreQueryFilters (or by raw SQL on management_groups, with a comment).",
+    "rule_ref": "AC-14 (spec 'Group deleted, then a late membership or group created event: the Resources copy stays deleted'); FR-012; ManagementGroupConfiguration.cs:16",
+    "evidence": "This test fails the same way on both the background and the foreground full run, and again when its class is run alone with --filter MembershipOrderingTests (3/4 pass, only this one fails). Stack: System.InvalidOperationException 'Sequence contains no matching element' at ModuleDataAccess.cs:244 <- MembershipOrderingTests.cs:182. Full results after T032+T033: Resources.IntegrationTests 170/171 (only this test fails; all other story tests are green: AC-3, AC-4, AC-5/6, AC-7, AC-8, AC-11, AC-12, AC-13, AC-14 (GroupDeletedHandlerTests, GroupReadModelEventHandlerTests, the other 2 MembershipOrderingTests) and AC-15). ManagementGroups.IntegrationTests 53/53 (the 5 tests that were red at the T030 checkpoint and waited on the Resources group copy are now green). Shared.IntegrationTests 3/3, Shared.Tests.Unit 15/15, ManagementGroups.Tests.Unit 5/5. No Resources.Tests.Unit project exists, so no Resources unit tests were added. Users.IntegrationTests was not re-run (this run changed no Users code)."
+  },
+  "local_checks": {"build": "PASSED", "unit_tests": "FAILED", "format": "PASSED"},
+  "schema_changes": "NONE"
+}

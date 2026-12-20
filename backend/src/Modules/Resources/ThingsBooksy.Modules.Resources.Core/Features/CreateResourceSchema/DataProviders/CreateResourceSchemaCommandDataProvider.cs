@@ -3,8 +3,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using ThingsBooksy.Modules.Resources.Core.DAL;
+using ThingsBooksy.Modules.Resources.Core.DAL.ReadModels;
 using ThingsBooksy.Modules.Resources.Core.Domain;
-using ThingsBooksy.Modules.Resources.Core.ReadModels;
 
 namespace ThingsBooksy.Modules.Resources.Core.Features.CreateResourceSchema;
 
@@ -15,8 +15,12 @@ internal sealed class CreateResourceSchemaCommandDataProvider : ICreateResourceS
     public CreateResourceSchemaCommandDataProvider(ResourcesDbContext dbContext)
         => _dbContext = dbContext;
 
-    public Task<GroupReadModel?> GetGroupAsync(Guid groupId, CancellationToken ct)
-        => _dbContext.GroupReadModels.FirstOrDefaultAsync(g => g.Id == groupId, ct);
+    // The copy is loaded by its key; a copy marked deleted is returned as missing (story 017, ASM-13).
+    public async Task<GroupReadModel?> GetGroupAsync(Guid groupId, CancellationToken ct)
+    {
+        var group = await _dbContext.GroupCopies.AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId, ct);
+        return group is { Data.Deleted: false } ? group : null;
+    }
 
     public Task<bool> ExistsByGroupAndNameAsync(Guid groupId, string normalizedName, Guid? excludeId, CancellationToken ct)
         => _dbContext.ResourceSchemas.IgnoreQueryFilters().AnyAsync(

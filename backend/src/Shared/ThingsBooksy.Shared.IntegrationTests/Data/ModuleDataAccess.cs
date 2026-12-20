@@ -237,11 +237,12 @@ public sealed class ModuleDataAccess
             return new SeededManagementGroup(groupId, ownerId, version, members.Select(m => m.UserId).ToList());
         });
 
-    /// <summary>Current version of a ManagementGroups group (FR-008).</summary>
+    /// <summary>Current version of a ManagementGroups group, also when the group is soft-deleted (FR-008).</summary>
     public Task<long> GetManagementGroupVersionAsync(Guid groupId)
         => WithContextAsync(ManagementGroups, db =>
         {
-            var group = Enumerate(SetOf(db, EntityClrType(db, "ManagementGroup")))
+            var groups = (IQueryable<object>)SetOf(db, EntityClrType(db, "ManagementGroup"));
+            var group = Enumerate(groups.IgnoreQueryFilters())
                 .Single(g => Get<Guid>(g, "Id") == groupId);
             return Task.FromResult(Convert.ToInt64(GetRequired(group, "Version")));
         });

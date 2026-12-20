@@ -1,9 +1,9 @@
 {
   "story": "017-inbox-outbox-pattern",
   "branch": "017-inbox-outbox-pattern",
-  "computed_at": "2026-10-09T12:08:02.624Z",
-  "phase": "C3a",
-  "phase_status": "FAILED",
+  "computed_at": "2026-12-20T13:31:02.211Z",
+  "phase": "C3b",
+  "phase_status": "NOT_STARTED",
   "gates": {
     "G1": {
       "status": "PASSED",
@@ -16,14 +16,15 @@
       "at": "2026-10-09T09:34:38.894Z"
     },
     "G2b": {
-      "status": "PENDING"
+      "status": "WAITING_OWNER",
+      "at": "2026-12-20T12:30:27.433Z"
     },
     "G3": {
       "status": "PENDING"
     }
   },
   "artifacts": {
-    "ac-matrix.json": "44207d2a8271348ee921c1f87069587c31bf302f6b62268629795a1f56238c1d",
+    "ac-matrix.json": "8dd55f01d31ca1a6f30fb3975dd7c6d6c7e419e80e1b44c0fccb6daf9de4a1ef",
     "baseline.json": "1b95194f91e5e4e799453e9104bbbd9270eb549a9144845ff301ddc5ee2120bb",
     "capability-report.jsonl": "ef45dade8e076922c3ecc5d9d37c9790b628dbc7c70147836c816a6a1df58d15",
     "contract-delta.overlay.json": "5d9b713a3aabbee29002ae864f675440fa31127ecb9d6595c7bb7a3e363b7e2b",
@@ -31,7 +32,7 @@
     "critique/premortem-critic.json": "500a77f641072fede06e0b07d49c1fdc9495cdfd628ffffb1fd21196c47fa625",
     "critique/scope-critic.json": "9ee65e50e71043ed403825dc9fcf9781ad78a583101e18c1cd08b8ff87ba5287",
     "discovery/assumptions.jsonl": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317",
-    "discovery/decisions.jsonl": "56dc9672f7fd18c9d0aab4e592230ebf01139b3b743460cda33efd77eede7c1f",
+    "discovery/decisions.jsonl": "b6bd9ef3597c09b955fc90cf31c2af31a58fd5373803155ff4af9a9036fb1a2b",
     "discovery/facts.jsonl": "a5d640f14bc05e7dbc3c54a329c9d806b10cfb129b41bf5b4d94829af431d622",
     "discovery/questions/1.md": "615ef98faf7efa01a0d8b2596d733e9d75598e5ee5c7fad58e76638890301547",
     "discovery/questions/10.md": "0f1daac63db2587a6b534ad840c8bb8b057e58105d69a31a6b104736075eb1f9",
@@ -63,8 +64,25 @@
     "impl/be-writer.C3a.mg/result.json": "0b80bc379c93f55d54186e4a4cb92829c14c17bfe6c192329bb10cbba3d74d84",
     "impl/be-writer.C3a.res/result.json": "1b008f48e34ffd372502fb21ce3705a6905b973fe1692611833ed87a9aa937ff",
     "impl/be-writer.C3a.shared/result.json": "af40e025734ee3fbe0b80db61ebb2614307c1c08770fa397ff897e86a1696138",
+    "impl/be-writer.C3b.mg/result.json": "33735ce257c73c5174d4fb1703db4f39ca6187991a36e7caa887d453084f0f46",
+    "impl/be-writer.C3b.res/result.json": "ad379dcd13573fe1fbda07655b1bd3c231d8d98786dfe5e1ce1b855b5aaee334",
+    "impl/be-writer.C3b.shared/result.json": "b09cfeda3d40e179464d415cd02e5057e1d9122ca770c353527d0eecb181a7b4",
+    "impl/be-writer.C3b.t034/result.json": "27e238719c914a96249eecf16742b91a39df0b2a9cd22b465c59978ca46b598e",
+    "impl/test-designer-sighted.C2.c2fix/result.json": "1bcc981770b726b9425ccb62f5dd536d1549fcdd3f3335f1f5fbb073b3c25641",
+    "impl/test-designer.C2.mg/result.json": "a1c859249c2aad743797668c8e215b2b2e86a8e2e90d58909b082e3b6997d655",
+    "impl/test-designer.C2.res/result.json": "9dce8ee5992558fcacc416251148525eb41d340cc7c4c5d148030949061a4835",
+    "impl/test-designer.C2.shared/result.json": "4c2150a5f9e6b4accd5f12ddc3a9609de79703703ba041fa636e6c0c54c8d032",
     "issue-body.md": "84544d57adead00beea0a714cb63e24d252ea78dd99044606d385cffe73b9429",
-    "journal.jsonl": "886ba1f57bd4ce5def49d054765af959c45ce6fea4da447be276d6316191e519",
+    "journal.jsonl": "f97dc4465d38ffa90685cb849197f10450bb1965907d2fbfa5945a85351638a1",
+    "migration-check.json": "207f7c0fbbe8774a09b61541198c43ebf8868e5cabfbfe647c08947a7072d69f",
+    "prompts/be-writer-behaviour.mg.json": "6f9795c0ec9b406f77cd0cde37cd0f904d27445cda2a24fc5653e4fc878d9c26",
+    "prompts/be-writer-behaviour.mg.md": "f5d78bff3d019a098e4f9ac3cf88b40399ac08958e672a5e95531e2b4dc5f3c3",
+    "prompts/be-writer-behaviour.res.json": "e03124ab419108a10dfb5ea656fd002aed8f4faef394fe3afdd8585b863b4b92",
+    "prompts/be-writer-behaviour.res.md": "e224cb1e2376c3ec3ff5bd28ea03fd13a88834094d697559e1bbc321b8759ee1",
+    "prompts/be-writer-behaviour.shared.json": "9406effe7ffd9020001e33e626750326df0969a1d73744a588608baae73b2548",
+    "prompts/be-writer-behaviour.shared.md": "332aff435dcc08a8a932ed42bdb902ec8900578e821d7c6a3fd7e5875e9f5691",
+    "prompts/be-writer-behaviour.t034.json": "7e401ca703a63ea3d551ebcb5391417b1c4c51faa37ab9380fae4e0b74a36ba5",
+    "prompts/be-writer-behaviour.t034.md": "0287fed164a9d25c2e01b3ff69d99ba76aa32822d1ce21068a889815e4155411",
     "prompts/be-writer-skeleton.mg.json": "fd52c6cd1255702c485d45b1e62156049528829e69bae765b507f4538a42e3ef",
     "prompts/be-writer-skeleton.mg.md": "a15d451937b3aa52bf466f1607859b7906586d38646aa83d43f9ba09eb6c665c",
     "prompts/be-writer-skeleton.res.json": "bf56a4fd61c9cbcf2675ab421b3be994b92d49b01b52b49d956fb008304008f9",
@@ -107,22 +125,33 @@
     "prompts/premortem-critic.md": "afbb0bf4ebb587b569716ca9946f60ca5838fcf43d65147eca9c675605993eed",
     "prompts/scope-critic.json": "abfeb7821b857060777a9839ae83535b11f8a60de4c7c6fe266ac67714bdaf50",
     "prompts/scope-critic.md": "55df59a4a685960fc62ed47e008e786682518ba713876f898edeff43e68f4100",
+    "prompts/test-designer-fix.c2fix.json": "ae217b72f801a140908bf32b0f0cedef8f3058340f34fb7221ad7dbf6917fec5",
+    "prompts/test-designer-fix.c2fix.md": "add2078d46e32c5bcdd9ef2a84baa5f1eb427f1195a1fbbe1f72d444ecc66612",
+    "prompts/test-designer.mg.json": "67401c61b7998988705a9558cbd6e3e9a7e550bff7a75d1c76ba2b7527e5e7b7",
+    "prompts/test-designer.mg.md": "9fdc526d42c0cdec02d5624edcb040ecae2708c107b6c0c662b2b3de5bdfaad1",
+    "prompts/test-designer.res.json": "5e2c188ab6d7881e9952bd97d492d0bea2be9419be7761652972257dd5885e05",
+    "prompts/test-designer.res.md": "9f7193fa0b0ec54076912328d763b02a6c69adb152ae6bea684f87398a0b89de",
+    "prompts/test-designer.shared.json": "16c2110c7fcb1e728e24f2f0fbfb85fc7049cb9013b689759ce68c3b369577d0",
+    "prompts/test-designer.shared.md": "cf6507c33a237798df26c368e7c410e9f18f1154ae7ed55700669ce4130a2ad6",
     "proposal.md": "961e98bfa64138bdba2770edf859ce0a963cb6d3a35b07fd0b55dbd6696097f7",
     "questions/1.md": "0c27e5578cdd288c33d2a8b1dadd6940d1fc7369fe780f66785d00005ed36551",
     "questions/2.md": "812f6f5822e51f7049dd74bb474c59e0624fc262a5a1835669e69ebef0b31836",
     "questions/3.md": "1e455a5193af641a3c989af367f2a024badfcb9f913a9e5ee18732727ac8809e",
     "questions/4.md": "9e4e7df401eda9efac4d5bf99b0a63d2d5f3b7b8623b918ee3aa95f2243af8b0",
-    "session-c-prompt.md": "eb52c95ba3766f81a83ee1c458f2feb485e852d09c74c4ddc7f4c3e9fe11db57",
+    "review/round-0/dedup.json": "4e5536b8d4376f8950e88484870b3d83b74aae1b60284067c051be5157ccd795",
+    "session-c-prompt.md": "5bbf256d1815a657b19aaec9f710959863b6adbc1bc9b45fb3061ad5184b3415",
     "session-c-resume.md": "bf2841eb75fa1fe6c14bfdf48ea9de85367beaf871a650ad07ce4891c8f9270c",
     "skeleton-check.json": "4d28e67c94cdb56c9bab3701b1b2b76f9fc189d40770e8ec8ae40038fda40dce",
     "story.md": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3",
+    "tests/red-first.json": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83",
     "generated/swagger.base.json": "cc36da297d9ae4a61ed13b4b21eeb6a99b99626afc1af7e3735960b4038ca7a5",
     "generated/capability-map.json": "4882e0cf6c97ea4f4c0d950c2cc915846c7f509e0e21453992656015364d055e",
-    "generated/core-surface.json": "b0a766185db53554ee5a5ba08f5f3aafb9ebf495ff4050f9f2578128c7563218",
+    "generated/core-surface.json": "159e603a8c77a0368d3fe0dd919c5b268a8e6545bf32acd1a11cc6057071f85f",
     "specs/spec.md": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7",
-    "specs/plan.md": "b951ba268da1f9ef267da6442e97099787bfd5297852ed8f32e00654e229cf7e",
-    "specs/tasks.md": "86b0a1b5add928d0448d0bc947a1a44c023cf9c7c3306a1252823f2ceacfbab5"
+    "specs/plan.md": "32ff18339653521e47557ead9910184f58cb6ba003993bdf262ac830ff46851d",
+    "specs/tasks.md": "d38a6db414496a16ac882cac4bf52888b39bc33c6ccbada9d91b08a601913300"
   },
+  "acceptance_tests_hash": "bd611f28928f5e58b696aa7edea9eed9afe88946b24682623b3eb4c595bbcbf2",
   "rounds": {
     "C4": 0,
     "C5": 0
@@ -130,10 +159,12 @@
   "open_items": {
     "decisions_open": [],
     "hard_list_assumptions_without_decision": [],
-    "blockers": [],
+    "blockers": [
+      "G2B-MIGRATION"
+    ],
     "disputes": [],
     "unspecified_behaviour": []
   },
-  "last_run_id": "017-inbox-outbox-pattern-be-writer-res-mv0t94v9",
-  "tokens_spent": 226764
+  "last_run_id": "017-inbox-outbox-pattern-be-writer-t034-mxvtdjyy",
+  "tokens_spent": 2031121
 }

@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using GroupCopy = ThingsBooksy.Modules.Resources.Core.DAL.ReadModels.GroupReadModel;
+using ThingsBooksy.Modules.Resources.Core.DAL.ReadModels;
 
 namespace ThingsBooksy.Modules.Resources.Core.DAL.Configurations;
 
-internal class GroupCopyConfiguration : IEntityTypeConfiguration<GroupCopy>
+internal class GroupCopyConfiguration : IEntityTypeConfiguration<GroupReadModel>
 {
-    public void Configure(EntityTypeBuilder<GroupCopy> builder)
+    public void Configure(EntityTypeBuilder<GroupReadModel> builder)
     {
         builder.ToTable("group_copies");
         builder.HasKey(x => x.Id);

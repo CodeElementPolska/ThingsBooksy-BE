@@ -11,6 +11,14 @@ namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "group_member_read_models",
+                schema: "resources");
+
+            migrationBuilder.DropTable(
+                name: "group_read_models",
+                schema: "resources");
+
             migrationBuilder.AddColumn<int>(
                 name: "Attempts",
                 schema: "resources",
@@ -92,6 +100,32 @@ namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
                 name: "NextAttemptAt",
                 schema: "resources",
                 table: "Inbox");
+
+            migrationBuilder.CreateTable(
+                name: "group_member_read_models",
+                schema: "resources",
+                columns: table => new
+                {
+                    GroupId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_group_member_read_models", x => new { x.GroupId, x.UserId });
+                });
+
+            migrationBuilder.CreateTable(
+                name: "group_read_models",
+                schema: "resources",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OwnerId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_group_read_models", x => x.Id);
+                });
         }
     }
 }

@@ -13,7 +13,7 @@ using ThingsBooksy.Modules.ManagementGroups.Core.DAL;
 namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
 {
     [DbContext(typeof(ManagementGroupsDbContext))]
-    [Migration("20261009113124_ReliableIntegrationEvents")]
+    [Migration("20261220122742_ReliableIntegrationEvents")]
     partial class ReliableIntegrationEvents
     {
         /// <inheritdoc />
@@ -105,25 +105,6 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                         .HasFilter("\"DeletedAt\" IS NULL");
 
                     b.ToTable("ManagementGroups", "management_groups");
-                });
-
-            modelBuilder.Entity("ThingsBooksy.Modules.ManagementGroups.Core.ReadModels.UserReadModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.ToTable("user_read_models", "management_groups");
                 });
 
             modelBuilder.Entity("ThingsBooksy.Shared.Infrastructure.Messaging.Outbox.InboxMessage", b =>

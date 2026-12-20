@@ -180,33 +180,6 @@ namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
                     b.ToTable("resource_schemas", "resources");
                 });
 
-            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.ReadModels.GroupMemberReadModel", b =>
-                {
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("GroupId", "UserId");
-
-                    b.ToTable("group_member_read_models", "resources");
-                });
-
-            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.ReadModels.GroupReadModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OwnerId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("group_read_models", "resources");
-                });
-
             modelBuilder.Entity("ThingsBooksy.Shared.Infrastructure.Messaging.Outbox.InboxMessage", b =>
                 {
                     b.Property<Guid>("Id")

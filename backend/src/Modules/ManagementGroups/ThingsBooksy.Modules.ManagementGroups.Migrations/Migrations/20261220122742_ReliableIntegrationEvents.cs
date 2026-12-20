@@ -11,6 +11,10 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "user_read_models",
+                schema: "management_groups");
+
             migrationBuilder.AddColumn<long>(
                 name: "Version",
                 schema: "management_groups",
@@ -109,6 +113,26 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                 name: "NextAttemptAt",
                 schema: "management_groups",
                 table: "Inbox");
+
+            migrationBuilder.CreateTable(
+                name: "user_read_models",
+                schema: "management_groups",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_user_read_models", x => x.Id);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_user_read_models_Email",
+                schema: "management_groups",
+                table: "user_read_models",
+                column: "Email",
+                unique: true);
         }
     }
 }

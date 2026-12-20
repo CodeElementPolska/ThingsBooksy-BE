@@ -48,20 +48,6 @@
           ]
         },
         {
-          "name": "UserReadModelConfiguration",
-          "ns": "ThingsBooksy.Modules.ManagementGroups.Core.DAL.Configurations",
-          "kind": "class",
-          "baseType": null,
-          "ctor": [
-            "public"
-          ],
-          "properties": [],
-          "factories": [],
-          "methods": [
-            "Void Configure(EntityTypeBuilder\u003CUserReadModel\u003E)"
-          ]
-        },
-        {
           "name": "ManagementGroupsDbContext",
           "ns": "ThingsBooksy.Modules.ManagementGroups.Core.DAL",
           "kind": "dbcontext",
@@ -78,11 +64,6 @@
             {
               "name": "GroupMembers",
               "type": "DbSet\u003CGroupMember\u003E",
-              "setter": "public"
-            },
-            {
-              "name": "UserReadModels",
-              "type": "DbSet\u003CUserReadModel\u003E",
               "setter": "public"
             },
             {
@@ -310,31 +291,6 @@
           "properties": [],
           "factories": [],
           "methods": []
-        },
-        {
-          "name": "UserReadModel",
-          "ns": "ThingsBooksy.Modules.ManagementGroups.Core.ReadModels",
-          "kind": "class",
-          "baseType": null,
-          "ctor": [
-            "private"
-          ],
-          "properties": [
-            {
-              "name": "Id",
-              "type": "Guid",
-              "setter": "private"
-            },
-            {
-              "name": "Email",
-              "type": "String",
-              "setter": "private"
-            }
-          ],
-          "factories": [
-            "Upsert(UserSignedUp event)"
-          ],
-          "methods": []
         }
       ]
     },
@@ -344,34 +300,6 @@
       "types": [
         {
           "name": "GroupCopyConfiguration",
-          "ns": "ThingsBooksy.Modules.Resources.Core.DAL.Configurations",
-          "kind": "class",
-          "baseType": null,
-          "ctor": [
-            "public"
-          ],
-          "properties": [],
-          "factories": [],
-          "methods": [
-            "Void Configure(EntityTypeBuilder\u003CGroupReadModel\u003E)"
-          ]
-        },
-        {
-          "name": "GroupMemberReadModelConfiguration",
-          "ns": "ThingsBooksy.Modules.Resources.Core.DAL.Configurations",
-          "kind": "class",
-          "baseType": null,
-          "ctor": [
-            "public"
-          ],
-          "properties": [],
-          "factories": [],
-          "methods": [
-            "Void Configure(EntityTypeBuilder\u003CGroupMemberReadModel\u003E)"
-          ]
-        },
-        {
-          "name": "GroupReadModelConfiguration",
           "ns": "ThingsBooksy.Modules.Resources.Core.DAL.Configurations",
           "kind": "class",
           "baseType": null,
@@ -484,16 +412,6 @@
             {
               "name": "ResourcePropertyValues",
               "type": "DbSet\u003CResourcePropertyValue\u003E",
-              "setter": "public"
-            },
-            {
-              "name": "GroupReadModels",
-              "type": "DbSet\u003CGroupReadModel\u003E",
-              "setter": "public"
-            },
-            {
-              "name": "GroupMemberReadModels",
-              "type": "DbSet\u003CGroupMemberReadModel\u003E",
               "setter": "public"
             },
             {
@@ -811,56 +729,6 @@
           ],
           "properties": [],
           "factories": [],
-          "methods": []
-        },
-        {
-          "name": "GroupMemberReadModel",
-          "ns": "ThingsBooksy.Modules.Resources.Core.ReadModels",
-          "kind": "class",
-          "baseType": null,
-          "ctor": [
-            "private"
-          ],
-          "properties": [
-            {
-              "name": "GroupId",
-              "type": "Guid",
-              "setter": "private"
-            },
-            {
-              "name": "UserId",
-              "type": "Guid",
-              "setter": "private"
-            }
-          ],
-          "factories": [
-            "Upsert(GroupMemberAdded event)"
-          ],
-          "methods": []
-        },
-        {
-          "name": "GroupReadModel",
-          "ns": "ThingsBooksy.Modules.Resources.Core.ReadModels",
-          "kind": "class",
-          "baseType": null,
-          "ctor": [
-            "private"
-          ],
-          "properties": [
-            {
-              "name": "Id",
-              "type": "Guid",
-              "setter": "private"
-            },
-            {
-              "name": "OwnerId",
-              "type": "Guid",
-              "setter": "private"
-            }
-          ],
-          "factories": [
-            "Upsert(GroupCreated event)"
-          ],
           "methods": []
         }
       ]

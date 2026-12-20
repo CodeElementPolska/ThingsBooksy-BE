@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using UserCopy = ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels.UserReadModel;
+using ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels;
 
 namespace ThingsBooksy.Modules.ManagementGroups.Core.DAL.Configurations;
 
-internal class UserCopyConfiguration : IEntityTypeConfiguration<UserCopy>
+internal class UserCopyConfiguration : IEntityTypeConfiguration<UserReadModel>
 {
-    public void Configure(EntityTypeBuilder<UserCopy> builder)
+    public void Configure(EntityTypeBuilder<UserReadModel> builder)
     {
         builder.ToTable("user_copies");
         builder.HasKey(x => x.Id);

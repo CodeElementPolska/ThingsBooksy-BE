@@ -100,6 +100,13 @@
       },
       {
         "ac": "AC-4",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.Messaging.RedeliveryAfterInboxCleanupTests.SignUpUser_WhenSameEventIsRedeliveredAfterInboxCleanup_UserCopyStaysUnchanged",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/RedeliveryAfterInboxCleanupTests.cs",
+        "line": 26
+      },
+      {
+        "ac": "AC-4",
         "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.DuplicateDeliveryTests.AddMember_WhenSameEventIsDeliveredTwice_GroupCopyIsAppliedOnce",
         "kind": "be",
         "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/DuplicateDeliveryTests.cs",
@@ -222,6 +229,27 @@
     "AC-9": [
       {
         "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.ManagementGroups.IntegrationTests.GetGroupMembersUserCopyTests.GetGroupMembers_WhenOwnerAndMemberSignedUp_ReturnsTheirEmailsFromUserCopy",
+        "kind": "be",
+        "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Members/GetGroupMembersUserCopyTests.cs",
+        "line": 27
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.UnusableGroupCopyAccessTests.ReadGroupResources_WhenGroupHasNoCopy_OwnerAndMemberGetUnknownGroupAnswer",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/UnusableGroupCopyAccessTests.cs",
+        "line": 184
+      },
+      {
+        "ac": "AC-9",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.UnusableGroupCopyAccessTests.ChangeGroupResources_WhenGroupHasNoCopy_OwnerIsRefusedAndNothingChanges",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/UnusableGroupCopyAccessTests.cs",
+        "line": 221
+      },
+      {
+        "ac": "AC-9",
         "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Events.EventDrivenRegressionTests.SignUpUser_ThenOwnerAddsByEmail_SucceedsWithinDeliveryWindow",
         "kind": "be",
         "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/EventDrivenRegressionTests.cs",
@@ -334,6 +362,20 @@
         "kind": "be",
         "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Tests.Unit/Domain/ManagementGroupVersionTests.cs",
         "line": 71
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.UnusableGroupCopyAccessTests.ReadGroupResources_WhenGroupCopyIsMarkedDeleted_OwnerAndMemberGetUnknownGroupAnswer",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/UnusableGroupCopyAccessTests.cs",
+        "line": 169
+      },
+      {
+        "ac": "AC-14",
+        "id": "ThingsBooksy.Modules.Resources.IntegrationTests.Access.UnusableGroupCopyAccessTests.ChangeGroupResources_WhenGroupCopyIsMarkedDeleted_OwnerIsRefusedAndNothingChanges",
+        "kind": "be",
+        "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/UnusableGroupCopyAccessTests.cs",
+        "line": 202
       },
       {
         "ac": "AC-14",

@@ -1,0 +1,77 @@
+{
+  "provenance": {
+    "author_agent": "test-designer-sighted",
+    "run_id": "017-inbox-outbox-pattern-test-designer-sighted-res-mxvwi5zo",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C4b",
+    "inputs": [
+      {
+        "path": "runs/017-inbox-outbox-pattern/story.md",
+        "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/spec.md",
+        "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/tasks.md",
+        "sha256": "50debb9c95f6982bdcb957436a8d44863ddb196958a56a5b83e65fa0d9e978fe"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/coverage-gaps.json",
+        "sha256": "91723049b509c22ebea4aa97717313b2576646c7bdaab6b130aeb1368445aecf"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/ac-matrix.json",
+        "sha256": "895f4d0398230b88f647e7ec82c4d5e29d621c3d0a022ec6344fea9f0d717415"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/tests/red-first.json",
+        "sha256": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83"
+      }
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": [
+    "T037"
+  ],
+  "tasks_remaining": [],
+  "files_changed": [
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Access/UnusableGroupCopyAccessTests.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-TR1",
+      "title": "Owner's writes to a group without a copy are tested under AC-9",
+      "made_by": "test-designer-sighted",
+      "phase": "C4b",
+      "statement": "The refusals an owner gets when changing schemas or instances of a group that has no Resources copy are counted as specified behaviour (AC-9), not as UNSPECIFIED.",
+      "bucket": "ASSUME",
+      "status": "ACTIVE",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "Tag the missing-copy write test with AC-9.",
+      "rationale": "AC-9 literally names only POST /resources/schemas and the member's read for an unknown group. The spec edge case 'An existing development database after the upgrade' says owners and members of a group with no copy get today's unknown-group answers, and FR-012 keeps every response unchanged.",
+      "evidence": "specs/017-inbox-outbox-pattern/spec.md, Edge Cases (last bullet), FR-010, FR-012",
+      "consequence_if_wrong": "Only the Trait value of one test changes; no production code depends on it."
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "PASSED",
+    "format": "SKIPPED"
+  },
+  "schema_changes": "NONE",
+  "notes": [
+    "[Notes condensed by the conductor from the hand-back.]",
+    "Resources.IntegrationTests: 175 passed, 0 failed, 4 new tests in UnusableGroupCopyAccessTests (AC-14 for a copy marked deleted, AC-9 for a missing copy; reads and writes).",
+    "CreateResourceInstanceCommandHandler:41, DeleteResourceSchemaCommandHandler:37 and UpdateResourceSchemaCommandHandler:33 may stay listed as partial; by reading, both outcomes are exercised.",
+    "Not verified: gap closure with new coverage numbers; the missing-copy answers against the pre-story code (git diff is blocked for this agent)."
+  ]
+}

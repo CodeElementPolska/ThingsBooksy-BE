@@ -120,8 +120,8 @@ description: "Task list for 017-inbox-outbox-pattern - integration events are ne
 
 ## Phase 7: Polish & gates
 
-- [ ] T037 Sighted test pass over the coverage-gap report (`node tools/fleet/coverage-gaps.js --story 017-inbox-outbox-pattern`). Branches of the new code not exercised by the blind tests get a test tagged with an AC or `UNSPECIFIED` (an `UNSPECIFIED` test is a decision for the owner).
-- [ ] T038 `dotnet format backend/ThingsBooksy.slnx`, then `--verify-no-changes`.
+- [x] T037 Sighted test pass over the coverage-gap report (`node tools/fleet/coverage-gaps.js --story 017-inbox-outbox-pattern`). Branches of the new code not exercised by the blind tests get a test tagged with an AC or `UNSPECIFIED` (an `UNSPECIFIED` test is a decision for the owner).
+- [x] T038 `dotnet format backend/ThingsBooksy.slnx`, then `--verify-no-changes`.
 - [ ] T039 CONDUCTOR `node tools/fleet/gate.js --story 017-inbox-outbox-pattern` → GREEN (build, format, tests, swagger re-export, `contract-diff` CLEAR against `runs/017-inbox-outbox-pattern/contract-next.json` = no HTTP change, migration step, AC matrix).
 - [ ] T040 CONDUCTOR Run the review rounds, guards, DoD and G3 per `docs/agent-fleet-v4/runbook-delivery.md`. Run the quickstart walk-through with the owner (OWNER), after resetting the development database (DEC-7). Show the diff to the owner; no commit without the owner's yes.
 

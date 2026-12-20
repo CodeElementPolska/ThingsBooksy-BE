@@ -6,17 +6,17 @@
       "name": "migration",
       "status": "PASSED",
       "detail": "migration-check DESTRUCTIVE (G2b PASSED for this migration)",
-      "ms": 84
+      "ms": 86
     },
     {
       "name": "build",
       "status": "PASSED",
-      "ms": 13211
+      "ms": 6571
     },
     {
       "name": "format",
       "status": "PASSED",
-      "ms": 16513
+      "ms": 14188
     },
     {
       "name": "arch-tests",
@@ -27,8 +27,8 @@
     {
       "name": "tests",
       "status": "PASSED",
-      "detail": "255 passed",
-      "ms": 109164
+      "detail": "263 passed",
+      "ms": 103902
     },
     {
       "name": "fe-build",
@@ -46,25 +46,25 @@
       "name": "swagger",
       "status": "PASSED",
       "detail": "generated/ refreshed",
-      "ms": 6245
+      "ms": 5698
     },
     {
       "name": "contract",
       "status": "PASSED",
       "detail": "contract-diff: CLEAR — missing 0, unspecified 0, response drift 0, breaking 0 → runs\\017-inbox-outbox-pattern\\contract-diff.json",
-      "ms": 1118
+      "ms": 732
     },
     {
       "name": "ac-matrix",
       "status": "PASSED",
-      "detail": "ac-matrix: 15 AC expected, 51 tagged tests, uncovered: none → runs\\017-inbox-outbox-pattern\\ac-matrix.json",
-      "ms": 122
+      "detail": "ac-matrix: 15 AC expected, 57 tagged tests, uncovered: none → runs\\017-inbox-outbox-pattern\\ac-matrix.json",
+      "ms": 87
     },
     {
       "name": "test-hash",
       "status": "PASSED",
-      "ms": 12
+      "ms": 11
     }
   ],
-  "ms": 146577
+  "ms": 131353
 }

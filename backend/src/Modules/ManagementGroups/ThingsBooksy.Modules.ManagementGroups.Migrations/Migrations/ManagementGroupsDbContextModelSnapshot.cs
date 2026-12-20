@@ -30,6 +30,7 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels.UserReadModel.Data#UserData", b1 =>

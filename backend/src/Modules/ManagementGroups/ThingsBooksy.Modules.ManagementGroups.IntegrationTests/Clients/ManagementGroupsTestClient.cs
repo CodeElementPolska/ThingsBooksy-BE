@@ -97,23 +97,6 @@ public class ManagementGroupsTestClient
             .ToListAsync();
     }
 
-    /// <summary>The user copy (ReadModel&lt;UserData&gt;, story 017 FR-007) whose e-mail is <paramref name="email"/>.</summary>
-    internal async Task<UserReadModel?> GetUserCopyFromDbAsync(string email)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ManagementGroupsDbContext>();
-        // Filtered in memory: the e-mail lives inside the jsonb Data column.
-        var copies = await db.UserCopies.AsNoTracking().ToListAsync();
-        return copies.FirstOrDefault(x => string.Equals(x.Data.Email, email, StringComparison.OrdinalIgnoreCase));
-    }
-
-    internal async Task<UserReadModel?> GetUserCopyFromDbAsync(Guid userId)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ManagementGroupsDbContext>();
-        return await db.UserCopies.AsNoTracking().FirstOrDefaultAsync(x => x.Id == userId);
-    }
-
     // --- Resources group copy (ReadModel<GroupState>) — read through the Resources module's own
     //     DbContext by ModuleDataAccess, no cross-module type import ---
 

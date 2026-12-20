@@ -8,6 +8,6 @@ namespace ThingsBooksy.Modules.ManagementGroups.Core.Features.RestoreManagementG
 
 internal interface IRestoreManagementGroupCommandDataProvider : IDataProvider
 {
-    Task<ManagementGroup?> GetByIdIgnoringFiltersAsync(Guid groupId, CancellationToken ct);
+    Task<ManagementGroup?> GetGroupWithMembersIgnoringFiltersAsync(Guid groupId, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
 }

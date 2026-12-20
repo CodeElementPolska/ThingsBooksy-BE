@@ -12,8 +12,9 @@ public class ReadModelTests
     {
         var copy = TestCopy.From(Event(version: 1, email: "first@test.com"));
 
-        copy.Apply(Event(version: 2, email: "second@test.com"));
+        var taken = copy.Apply(Event(version: 2, email: "second@test.com"));
 
+        Assert.True(taken);
         Assert.Equal(2, copy.Version);
         Assert.Equal(new UserData("second@test.com"), copy.Data);
     }
@@ -24,8 +25,9 @@ public class ReadModelTests
     {
         var copy = TestCopy.From(Event(version: 3, email: "first@test.com"));
 
-        copy.Apply(Event(version: 3, email: "second@test.com"));
+        var taken = copy.Apply(Event(version: 3, email: "second@test.com"));
 
+        Assert.False(taken);
         Assert.Equal(3, copy.Version);
         Assert.Equal(new UserData("first@test.com"), copy.Data);
     }
@@ -36,8 +38,9 @@ public class ReadModelTests
     {
         var copy = TestCopy.From(Event(version: 5, email: "first@test.com"));
 
-        copy.Apply(Event(version: 4, email: "second@test.com"));
+        var taken = copy.Apply(Event(version: 4, email: "second@test.com"));
 
+        Assert.False(taken);
         Assert.Equal(5, copy.Version);
         Assert.Equal(new UserData("first@test.com"), copy.Data);
     }

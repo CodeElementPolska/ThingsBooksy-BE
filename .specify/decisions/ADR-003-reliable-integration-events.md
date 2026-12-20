@@ -85,3 +85,16 @@ If a member removal event is parked, the removed person keeps access to the grou
 
 ## Amendments
 <!-- append-only: never edit sections above this line after initial write -->
+
+### 2026-12-20 — Review round 1 of story 017
+
+**Group restore is published (DEC-15; replaces the last consequence of Decision 4)**: Restoring a group raises its version under the lock on the group and publishes `GroupRestored` with the group's state. Resources unlocks the group at once, without a further membership change. Schemas and instances removed by the deletion do not come back. The cascade of `GroupDeleted` now follows the version rule too: a deletion event whose version is not higher than the copy's version removes nothing.
+
+**Events that cannot be read or delivered are set aside (DEC-16; extends Decision 3)**: Delivery state also exists on the outbox row of the producing module (`Attempts`, `LastError`, `NextAttemptAt`, `FailedAt`).
+- An event that cannot be read (unknown type, damaged payload) is set aside at once, because a retry cannot help.
+- A delivery that fails outside the receiving module's handler is retried with the limits of Decision 3 (5 attempts, waits of 1, 2, 4 and 8 seconds) and then set aside. The other receivers of the event are still offered it on every attempt.
+- An event that is set aside stays stored with its last error, is never retried or cleaned up, and produces one Error log entry. Later events of the same module are still delivered. Re-driving it is manual work, as for a parked event.
+
+**`Version` is a concurrency token on every copy (extends Decision 4)**: Two writers of one copy, for example two application instances during a rolling restart, could both read an old version, and the later save could overwrite the newer state. The losing save now fails; the inbox records a failed attempt, and the retry reads the newer version. The token needs no table change.
+
+**Member list read after the lock (clarifies Decision 4)**: The group lock and the member list are read in two statements. In PostgreSQL's READ COMMITTED mode, a single statement that waits for the lock would return the members from before the wait, so concurrent membership changes could publish a stale list under the highest version.

@@ -1,0 +1,152 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-r1-mxw2d4qm",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C5",
+    "inputs": [
+      {
+        "path": "runs/017-inbox-outbox-pattern/review/round-1/dedup.json",
+        "sha256": "f3f2d7a84e02d70700abcded7c6daf8ce0a5af1090a644461048f050ad364c04"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/story.md",
+        "sha256": "ce2718d9868bf5d6036fa1a377bb940892451afc2c453b4ac930b3f7733e0095"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/spec.md",
+        "sha256": "4d23bb65e177805a4a1bcb6d455e986a439e8c94f85c9b750ecde11687c7e17d"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/contract-next.json",
+        "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl",
+        "sha256": "e043465b283db6a4b03e6f9b90cc0e99d5db4013f6c8a0ac10fe04f105c92f02"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/tests/red-first.json",
+        "sha256": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83"
+      }
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": [
+    "T044"
+  ],
+  "tasks_remaining": [],
+  "files_changed": [
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/GroupLock.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupRestoredHandler.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/FailureReason.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/Messaging/InboxDeliveryTests.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/Messaging/ProbeReceivers.cs",
+    ".specify/decisions/ADR-003-reliable-integration-events.md",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/UserCopyConfiguration.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Domain/ManagementGroup.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/DataProviders/AddGroupMemberCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DataProviders/DeleteManagementGroupCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RemoveGroupMember/DataProviders/RemoveGroupMemberCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RestoreManagementGroup/DataProviders/IRestoreManagementGroupCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RestoreManagementGroup/DataProviders/RestoreManagementGroupCommandDataProvider.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RestoreManagementGroup/RestoreManagementGroupCommandHandler.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Tests.Unit/Domain/ManagementGroupVersionTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/Configurations/GroupCopyConfiguration.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ReadModels/GroupReadModel.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupCopyUpdates.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupDeletedHandler.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfInbox.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfOutbox.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxDelivery.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxRetryPolicy.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxTypeRegistry.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxTypeRegistry.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/PostgresUnitOfWork.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/ReadModels/ReadModel.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Tests.Unit/ReadModels/ReadModelTests.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-W17",
+      "title": "One failing receiver does not stop delivery to the other receivers",
+      "made_by": "be-writer",
+      "phase": "C5",
+      "statement": "When delivery to one receiving module fails outside its handler, the other receivers of the same event are still offered it in the same run, and only then is the failure counted on the outbox row.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "InboxDelivery collects the failures and throws one AggregateException naming the failed modules after all receivers were offered the event.",
+      "rationale": "Finding review-spec-conformance-1-3 names the skipped receivers; a later receiver would otherwise lose the event for good.",
+      "consequence_if_wrong": "Only InboxDelivery.DeliverAsync and its unit test change. Every event has at most one receiver today."
+    },
+    {
+      "id": "ASM-W18",
+      "title": "An unreadable event counts as one attempt and its log entry has no business ids",
+      "made_by": "be-writer",
+      "phase": "C5",
+      "statement": "Setting aside an unreadable event raises Attempts by one. Its Error entry carries the event name, producing module, message id and reason, but not the group or user id, because they cannot be read. An undeliverable but readable event is logged with its business identifiers, as in AC-6.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "Attempts = 1 for an unreadable event; payload text is not logged.",
+      "rationale": "AC-17 does not fix either point, and payloads can contain e-mail addresses.",
+      "consequence_if_wrong": "A small change in EfOutbox.SetAsideAsync."
+    },
+    {
+      "id": "ASM-W19",
+      "title": "The deleted state is saved before schemas and instances are removed",
+      "made_by": "be-writer",
+      "phase": "C5",
+      "statement": "GroupDeletedHandler saves the group copy first and runs the cascade afterwards, in the same inbox transaction.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "Apply, save, then cascade; return early when the event is not newer than the copy.",
+      "rationale": "A lost race on the concurrency token then fails before anything is removed.",
+      "consequence_if_wrong": "If outbox.transactionsDisabled were ever switched on, a crash between the save and the cascade would leave the old schemas in place, because the retry would see an equal version."
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "PASSED",
+    "format": "PASSED"
+  },
+  "schema_changes": "NONE",
+  "notes": {
+    "fixed": [
+      "review-spec-conformance-1-1",
+      "review-security-authz-1-1",
+      "review-security-authz-1-2",
+      "review-security-authz-1-3",
+      "review-security-authz-1-4",
+      "review-spec-conformance-1-2",
+      "review-spec-conformance-1-3",
+      "review-spec-conformance-1-6",
+      "review-maintainability-1-5",
+      "review-maintainability-1-7"
+    ],
+    "test_results": [
+      "ManagementGroups integration 68/68",
+      "Resources integration 181/181",
+      "Users integration 10/10",
+      "Shared unit 16/16",
+      "ManagementGroups unit 5/5; no integration test edited"
+    ],
+    "condensed_by_conductor": true
+  }
+}

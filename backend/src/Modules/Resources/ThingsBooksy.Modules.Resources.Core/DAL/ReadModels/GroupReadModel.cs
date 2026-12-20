@@ -9,8 +9,9 @@ namespace ThingsBooksy.Modules.Resources.Core.DAL.ReadModels;
 /// <summary>
 /// Local copy of a management group owned by the ManagementGroups module, stored in
 /// <c>resources.group_copies</c> with <see cref="GroupState"/> as one jsonb column. It is fed by
-/// <see cref="GroupCreated"/>, <see cref="GroupMemberAdded"/>, <see cref="GroupMemberRemoved"/> and
-/// <see cref="GroupDeleted"/>; the event with the highest version wins (story 017, FR-009).
+/// <see cref="GroupCreated"/>, <see cref="GroupMemberAdded"/>, <see cref="GroupMemberRemoved"/>,
+/// <see cref="GroupDeleted"/> and <see cref="GroupRestored"/>; the event with the highest version wins
+/// (story 017, FR-009).
 /// </summary>
 internal sealed class GroupReadModel : ReadModel<GroupState>
 {

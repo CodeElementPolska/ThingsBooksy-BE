@@ -5,18 +5,18 @@
     {
       "name": "migration",
       "status": "PASSED",
-      "detail": "migration-check DESTRUCTIVE (G2b PASSED for this migration)",
-      "ms": 86
+      "detail": "migration-check DESTRUCTIVE (owner question waived: application not deployed)",
+      "ms": 245
     },
     {
       "name": "build",
       "status": "PASSED",
-      "ms": 6571
+      "ms": 10956
     },
     {
       "name": "format",
       "status": "PASSED",
-      "ms": 14188
+      "ms": 24264
     },
     {
       "name": "arch-tests",
@@ -27,8 +27,8 @@
     {
       "name": "tests",
       "status": "PASSED",
-      "detail": "263 passed",
-      "ms": 103902
+      "detail": "281 passed",
+      "ms": 138573
     },
     {
       "name": "fe-build",
@@ -46,25 +46,25 @@
       "name": "swagger",
       "status": "PASSED",
       "detail": "generated/ refreshed",
-      "ms": 5698
+      "ms": 8864
     },
     {
       "name": "contract",
       "status": "PASSED",
       "detail": "contract-diff: CLEAR — missing 0, unspecified 0, response drift 0, breaking 0 → runs\\017-inbox-outbox-pattern\\contract-diff.json",
-      "ms": 732
+      "ms": 3218
     },
     {
       "name": "ac-matrix",
       "status": "PASSED",
-      "detail": "ac-matrix: 15 AC expected, 57 tagged tests, uncovered: none → runs\\017-inbox-outbox-pattern\\ac-matrix.json",
-      "ms": 87
+      "detail": "ac-matrix: 17 AC expected, 73 tagged tests, uncovered: none → runs\\017-inbox-outbox-pattern\\ac-matrix.json",
+      "ms": 187
     },
     {
       "name": "test-hash",
       "status": "PASSED",
-      "ms": 11
+      "ms": 21
     }
   ],
-  "ms": 131353
+  "ms": 186556
 }

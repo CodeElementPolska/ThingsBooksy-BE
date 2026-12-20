@@ -48,6 +48,16 @@
           ]
         },
         {
+          "name": "GroupLock",
+          "ns": "ThingsBooksy.Modules.ManagementGroups.Core.DAL",
+          "kind": "abstract",
+          "baseType": null,
+          "ctor": [],
+          "properties": [],
+          "factories": [],
+          "methods": []
+        },
+        {
           "name": "ManagementGroupsDbContext",
           "ns": "ThingsBooksy.Modules.ManagementGroups.Core.DAL",
           "kind": "dbcontext",

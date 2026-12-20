@@ -200,7 +200,12 @@
       "rule_candidate": {
         "kind": "script",
         "description": "In every *TestClient.cs, each method whose name ends in FromDbAsync must contain `.IgnoreQueryFilters()`."
-      }
+      },
+      "decision_id": "DEC-18",
+      "closed_by": "owner",
+      "chosen": "Usuń obie metody (Recommended)",
+      "answer_ref": "toolu_01F1zRggzH8g3SZLPo76XRPj",
+      "closed_at": "2026-12-20T18:04:16.196Z"
     },
     {
       "id": "review-maintainability-1-4",
@@ -248,7 +253,12 @@
       "rule_candidate": {
         "kind": "script",
         "description": "Report members of *TestClient classes that have no call site in the test projects."
-      }
+      },
+      "decision_id": "DEC-18",
+      "closed_by": "owner",
+      "chosen": "Usuń obie metody (Recommended)",
+      "answer_ref": "toolu_01F1zRggzH8g3SZLPo76XRPj",
+      "closed_at": "2026-12-20T18:04:16.341Z"
     },
     {
       "id": "review-maintainability-1-7",

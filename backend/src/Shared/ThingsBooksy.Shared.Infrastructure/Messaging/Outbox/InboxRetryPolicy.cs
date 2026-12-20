@@ -8,7 +8,8 @@ namespace ThingsBooksy.Shared.Infrastructure.Messaging.Outbox;
 /// Retry-then-park rule of a receiving module's inbox (story 017, DEC-6): an event is attempted up to
 /// <see cref="MaxAttempts"/> times; after the n-th failed attempt the next one waits the n-th back-off
 /// (1, 2, 4, 8 s by default; the last value repeats when there are more attempts than values). After the
-/// last failed attempt the event is parked.
+/// last failed attempt the event is parked. The outbox applies the same rule to a delivery that fails
+/// outside the receiving module's handler (DEC-16).
 /// </summary>
 public sealed class InboxRetryPolicy
 {

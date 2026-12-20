@@ -6,14 +6,14 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using ThingsBooksy.Modules.ManagementGroups.Core.DAL;
+using ThingsBooksy.Modules.Resources.Core.DAL;
 
 #nullable disable
 
-namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
+namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
 {
-    [DbContext(typeof(ManagementGroupsDbContext))]
-    [Migration("20261220141429_ReliableIntegrationEvents")]
+    [DbContext(typeof(ResourcesDbContext))]
+    [Migration("20261220180403_ReliableIntegrationEvents")]
     partial class ReliableIntegrationEvents
     {
         /// <inheritdoc />
@@ -21,52 +21,41 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasDefaultSchema("management_groups")
+                .HasDefaultSchema("resources")
                 .HasAnnotation("ProductVersion", "10.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels.UserReadModel", b =>
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.DAL.ReadModels.GroupReadModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
                     b.Property<long>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "ThingsBooksy.Modules.ManagementGroups.Core.DAL.ReadModels.UserReadModel.Data#UserData", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "ThingsBooksy.Modules.Resources.Core.DAL.ReadModels.GroupReadModel.Data#GroupState", b1 =>
                         {
                             b1.IsRequired();
 
-                            b1.Property<string>("Email")
+                            b1.Property<bool>("Deleted");
+
+                            b1.PrimitiveCollection<string>("MemberIds")
                                 .IsRequired();
+
+                            b1.Property<Guid>("OwnerId");
 
                             b1.ToJson("Data");
                         });
 
                     b.HasKey("Id");
 
-                    b.ToTable("user_copies", "management_groups");
+                    b.ToTable("group_copies", "resources");
                 });
 
-            modelBuilder.Entity("ThingsBooksy.Modules.ManagementGroups.Core.Domain.GroupMember", b =>
-                {
-                    b.Property<Guid>("GroupId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("JoinedAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.HasKey("GroupId", "UserId");
-
-                    b.ToTable("GroupMembers", "management_groups");
-                });
-
-            modelBuilder.Entity("ThingsBooksy.Modules.ManagementGroups.Core.Domain.ManagementGroup", b =>
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourceInstance", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -82,6 +71,9 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -90,21 +82,106 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("ResourceSchemaId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<long>("Version")
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId", "Id")
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.ToTable("resource_instances", "resources");
+                });
+
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourcePropertyDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasDefaultValue(0L);
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DataType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("ResourceSchemaId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerId", "Name")
+                    b.HasIndex("ResourceSchemaId");
+
+                    b.ToTable("resource_property_definitions", "resources");
+                });
+
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourcePropertyValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PropertyDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResourceInstanceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResourceInstanceId");
+
+                    b.ToTable("resource_property_values", "resources");
+                });
+
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourceSchema", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId", "Name")
                         .IsUnique()
                         .HasFilter("\"DeletedAt\" IS NULL");
 
-                    b.ToTable("ManagementGroups", "management_groups");
+                    b.ToTable("resource_schemas", "resources");
                 });
 
             modelBuilder.Entity("ThingsBooksy.Shared.Infrastructure.Messaging.Outbox.InboxMessage", b =>
@@ -137,7 +214,7 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Inbox", "management_groups");
+                    b.ToTable("Inbox", "resources");
                 });
 
             modelBuilder.Entity("ThingsBooksy.Shared.Infrastructure.Messaging.Outbox.OutboxMessage", b =>
@@ -190,23 +267,36 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
 
                     b.HasIndex("SentAt", "CreatedAt");
 
-                    b.ToTable("Outbox", "management_groups");
+                    b.ToTable("Outbox", "resources");
                 });
 
-            modelBuilder.Entity("ThingsBooksy.Modules.ManagementGroups.Core.Domain.GroupMember", b =>
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourcePropertyDefinition", b =>
                 {
-                    b.HasOne("ThingsBooksy.Modules.ManagementGroups.Core.Domain.ManagementGroup", "Group")
-                        .WithMany("Members")
-                        .HasForeignKey("GroupId")
+                    b.HasOne("ThingsBooksy.Modules.Resources.Core.Domain.ResourceSchema", null)
+                        .WithMany("PropertyDefinitions")
+                        .HasForeignKey("ResourceSchemaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_resource_property_definitions_resource_schemas");
+                });
+
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourcePropertyValue", b =>
+                {
+                    b.HasOne("ThingsBooksy.Modules.Resources.Core.Domain.ResourceInstance", null)
+                        .WithMany("PropertyValues")
+                        .HasForeignKey("ResourceInstanceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Group");
                 });
 
-            modelBuilder.Entity("ThingsBooksy.Modules.ManagementGroups.Core.Domain.ManagementGroup", b =>
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourceInstance", b =>
                 {
-                    b.Navigation("Members");
+                    b.Navigation("PropertyValues");
+                });
+
+            modelBuilder.Entity("ThingsBooksy.Modules.Resources.Core.Domain.ResourceSchema", b =>
+                {
+                    b.Navigation("PropertyDefinitions");
                 });
 #pragma warning restore 612, 618
         }

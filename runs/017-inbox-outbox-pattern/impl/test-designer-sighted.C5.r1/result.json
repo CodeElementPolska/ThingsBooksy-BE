@@ -1,0 +1,154 @@
+{
+  "provenance": {
+    "author_agent": "test-designer-sighted",
+    "run_id": "017-inbox-outbox-pattern-test-designer-sighted-r1-mxvxk4sk",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C5",
+    "inputs": [
+      {
+        "path": "runs/017-inbox-outbox-pattern/review/round-1/dedup.json",
+        "sha256": "f3f2d7a84e02d70700abcded7c6daf8ce0a5af1090a644461048f050ad364c04"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/story.md",
+        "sha256": "ce2718d9868bf5d6036fa1a377bb940892451afc2c453b4ac930b3f7733e0095"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/spec.md",
+        "sha256": "4d23bb65e177805a4a1bcb6d455e986a439e8c94f85c9b750ecde11687c7e17d"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/tests/red-first.json",
+        "sha256": "b81df9244a8891d3b16d1ac38bba8dac6e3d2b59f01d6aa66642b64be7e7ef83"
+      }
+    ],
+    "schema_version": "1"
+  },
+  "status": "BLOCKED_ON_DECISION",
+  "tasks_completed": [
+    "T043"
+  ],
+  "tasks_remaining": [],
+  "files_changed": [
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Clients/BlockedStatements.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Clients/ManagementGroupsStoredEvents.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Clients/ResourcesInboxFault.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/ManagementGroups/RestoreManagementGroupEventTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Members/ConcurrentMembershipChangesTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/ParkedEventCleanupTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/StaleUserCopyWriteTests.cs",
+    "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.IntegrationTests/Messaging/UndeliverableEventTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Clients/BlockedStatements.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Clients/ResourcesGroupRestoreCalls.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Clients/ResourcesIncomingEvents.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/GroupRestoreTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/ParkedEventCleanupTests.cs",
+    "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.IntegrationTests/Events/StaleGroupCopyWriteTests.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-T19",
+      "title": "The error entry of a set-aside event names its message id",
+      "made_by": "test-designer-sighted",
+      "phase": "C5",
+      "statement": "The single Error log entry of AC-17 contains the message id of the stored event, and failed attempts before the last one are not logged at Error level.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "The tests count Error entries whose text contains the message id and expect exactly one.",
+      "rationale": "AC-17 does not say what identifies the event; an unreadable payload has no readable business identifiers.",
+      "consequence_if_wrong": "The two AC-17 set-aside tests would need another way to find the entry."
+    },
+    {
+      "id": "ASM-T20",
+      "title": "An unreadable event counts at most one attempt and plans no retry",
+      "made_by": "test-designer-sighted",
+      "phase": "C5",
+      "statement": "For an unreadable event the outbox row gets FailedAt and LastError, NextAttemptAt stays empty and Attempts is 0 or 1; nothing is asserted about SentAt.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "Attempts <= 1 and NextAttemptAt is null.",
+      "rationale": "The spec edge case says an unreadable event is set aside at once, because a retry cannot help.",
+      "consequence_if_wrong": "One assertion of one theory changes."
+    },
+    {
+      "id": "ASM-T21",
+      "title": "Delivery failure outside the handler is simulated with failing inbox writes",
+      "made_by": "test-designer-sighted",
+      "phase": "C5",
+      "statement": "AC-17 'cannot be delivered for a reason outside the receiving module's handler' is produced by a trigger that fails every write of that one message's row in the Resources inbox.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "ResourcesInboxFault, limited to one message id.",
+      "rationale": "It makes InboxDelivery.DeliverAsync itself throw without changing production code and affects no other event.",
+      "consequence_if_wrong": "Only the test seam changes; the assertions stay."
+    }
+  ],
+  "decisions_needed": [
+    {
+      "id": "DEC-18",
+      "title": "czy usunąć dwie nieużywane metody z zamrożonego pliku testowego",
+      "asked_by": "test-designer-sighted",
+      "phase": "C5",
+      "status": "OPEN",
+      "question": "Plik pomocniczy testów ManagementGroupsTestClient.cs jest zamrożony, żeby agenci nie osłabiali testów. Są w nim dwie nieużywane metody, które łamią konwencję. Czy mogę je usunąć i zapisać nowy odcisk pliku?",
+      "context": "Review round 1, findings review-maintainability-1-3 and 1-6. Nothing uses GetUserCopyFromDbAsync. The file is on the list of acceptance test files that must not change after the blind pass. No test, assertion or AC tag is affected.",
+      "code_says": [
+        {
+          "claim": "Both methods read the user copy without IgnoreQueryFilters(), which the convention requires.",
+          "evidence": "ManagementGroupsTestClient.cs:101-115; .claude/conventions/integration-test-infrastructure.md:59"
+        },
+        {
+          "claim": "The only occurrences of the name in backend/src are the two declarations.",
+          "evidence": "ManagementGroupsTestClient.cs:101 and :110"
+        },
+        {
+          "claim": "The file is frozen.",
+          "evidence": "runs/017-inbox-outbox-pattern/tests/red-first.json:145"
+        }
+      ],
+      "options": [
+        {
+          "label": "Usuń obie metody (Recommended)",
+          "consequences": "Closes 1-3 and 1-6 together. One frozen file changes and the conductor records a new hash."
+        },
+        {
+          "label": "Zostaw plik bez zmian",
+          "consequences": "No frozen file changes. The finding is closed by the owner as accepted; the unused code stays."
+        }
+      ],
+      "recommendation": "Usuń obie metody (Recommended) - dead code goes and both findings close with one small change no test depends on.",
+      "argument_against": "Every re-baseline weakens the guarantee that acceptance tests stay as written; the finding has no effect today.",
+      "consequences": "ManagementGroupsTestClient.cs, acceptance test hash."
+    }
+  ],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "FAILED",
+    "format": "SKIPPED"
+  },
+  "schema_changes": "NONE",
+  "notes": [
+    "[Notes condensed by the conductor from the hand-back.]",
+    "17 new test cases: 14 red on their assertion (AC-14 x6, AC-16 x4, AC-17 x4), 3 green (unknown type does not block later events; parked rows survive cleanup in both modules).",
+    "fixed: review-spec-conformance-1-7",
+    "Pre-existing tests: ManagementGroups 57, Resources 175, Users 10, ManagementGroups unit 5, all green.",
+    "For T044: ManagementGroupVersionTests.Restore_DeletedGroup_KeepsVersion asserts the old rule and must change to version 3 (FR-008, DEC-15).",
+    "Not verified: assertions after the first failing one; formatting.",
+    "BlockedStatements.cs exists in both modules because Shared.IntegrationTests is outside the write scope."
+  ]
+}

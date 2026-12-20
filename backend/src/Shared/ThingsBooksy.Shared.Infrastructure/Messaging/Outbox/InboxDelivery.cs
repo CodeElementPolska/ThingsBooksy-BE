@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -50,13 +51,32 @@ public sealed class InboxDelivery
     /// Returns true when every receiver has processed or parked it, i.e. the stored event is complete;
     /// an event without receivers is complete at once.
     /// </summary>
+    /// <exception cref="AggregateException">
+    /// The event could not be delivered to at least one receiver for a reason outside its handler, so that
+    /// receiver's inbox has no record of the failure. Every other receiver was still offered the event.
+    /// </exception>
     public async Task<bool> DeliverAsync(OutboxMessage stored, IMessage message)
     {
         var completed = true;
+        var failedModules = new List<string>();
+        var failures = new List<Exception>();
         foreach (var module in _receivers.Resolve(message.GetType()))
         {
-            var result = await DeliverAsync(module, stored, message);
-            completed &= result.IsCompleted;
+            try
+            {
+                var result = await DeliverAsync(module, stored, message);
+                completed &= result.IsCompleted;
+            }
+            catch (Exception exception)
+            {
+                failedModules.Add(module);
+                failures.Add(exception);
+            }
+        }
+
+        if (failures.Count > 0)
+        {
+            throw new AggregateException($"The event could not be delivered to: {string.Join(", ", failedModules)}.", failures);
         }
 
         return completed;
@@ -95,7 +115,7 @@ public sealed class InboxDelivery
             name, module, result.Attempts, BusinessIdentifiers(message), messageId, result.LastError);
 
     /// <summary>The event's identifier properties (e.g. "GroupId: …, UserId: …").</summary>
-    private static string BusinessIdentifiers(IMessage message)
+    internal static string BusinessIdentifiers(IMessage message)
         => string.Join(", ", message.GetType()
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => (p.PropertyType == typeof(Guid) || p.PropertyType == typeof(Guid?))

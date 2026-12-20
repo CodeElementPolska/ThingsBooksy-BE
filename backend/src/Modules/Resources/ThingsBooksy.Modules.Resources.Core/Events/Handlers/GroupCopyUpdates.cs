@@ -9,13 +9,14 @@ using ThingsBooksy.Shared.Abstractions.Messaging;
 namespace ThingsBooksy.Modules.Resources.Core.Events.Handlers;
 
 /// <summary>
-/// The one apply path of the four group events (story 017, FR-009): a missing group copy is created from
+/// The one apply path of the five group events (story 017, FR-009): a missing group copy is created from
 /// the event; an existing one takes the event's version and state only when that version is higher, so a
 /// late or repeated event changes nothing. The caller saves.
 /// </summary>
 internal static class GroupCopyUpdates
 {
-    internal static async Task ApplyGroupEventAsync(
+    /// <returns>True when the event was taken, false when the copy already has the same or a newer version.</returns>
+    internal static async Task<bool> ApplyGroupEventAsync(
         this ResourcesDbContext dbContext,
         IReadModelEvent<GroupState> @event,
         CancellationToken cancellationToken)
@@ -24,9 +25,9 @@ internal static class GroupCopyUpdates
         if (copy is null)
         {
             await dbContext.GroupCopies.AddAsync(GroupReadModel.Upsert(@event), cancellationToken);
-            return;
+            return true;
         }
 
-        copy.Apply(@event);
+        return copy.Apply(@event);
     }
 }

@@ -18,8 +18,8 @@ internal class ManagementGroup
     public DateTime? DeletedAt { get; private set; }
 
     /// <summary>
-    /// Raised by one on create, member add, member remove and delete; carried by every group event so
-    /// receiving copies apply only newer states (story 017, FR-008).
+    /// Raised by one on create, member add, member remove, delete and restore; carried by every group event
+    /// so receiving copies apply only newer states (story 017, FR-008).
     /// </summary>
     public long Version { get; private set; }
 
@@ -69,6 +69,7 @@ internal class ManagementGroup
     {
         DeletedAt = null;
         UpdatedAt = now;
+        Version++;
     }
 
     /// <summary>The group's state as carried by group events: the owner and the non-owner members.</summary>

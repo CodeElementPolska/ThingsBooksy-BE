@@ -20,14 +20,16 @@ public abstract class ReadModel<TData> where TData : class
     /// Takes the version and data of <paramref name="event"/> when its version is higher than the copy's;
     /// an event with a lower or equal version changes nothing.
     /// </summary>
-    public void Apply(IReadModelEvent<TData> @event)
+    /// <returns>True when the event was taken.</returns>
+    public bool Apply(IReadModelEvent<TData> @event)
     {
         if (@event.Version <= Version)
         {
-            return;
+            return false;
         }
 
         Version = @event.Version;
         Data = @event.Data;
+        return true;
     }
 }

@@ -106,7 +106,12 @@
       "reporters": [
         "review-maintainability-1-3"
       ],
-      "route": "tester"
+      "route": "tester",
+      "decision_id": "DEC-18",
+      "closed_by": "owner",
+      "chosen": "Usuń obie metody (Recommended)",
+      "answer_ref": "toolu_01F1zRggzH8g3SZLPo76XRPj",
+      "closed_at": "2026-12-20T18:04:16.196Z"
     },
     {
       "id": "review-maintainability-1-4",
@@ -334,7 +339,12 @@
       "reporters": [
         "review-maintainability-1-6"
       ],
-      "route": "tester"
+      "route": "tester",
+      "decision_id": "DEC-18",
+      "closed_by": "owner",
+      "chosen": "Usuń obie metody (Recommended)",
+      "answer_ref": "toolu_01F1zRggzH8g3SZLPo76XRPj",
+      "closed_at": "2026-12-20T18:04:16.341Z"
     },
     {
       "id": "review-maintainability-1-8",

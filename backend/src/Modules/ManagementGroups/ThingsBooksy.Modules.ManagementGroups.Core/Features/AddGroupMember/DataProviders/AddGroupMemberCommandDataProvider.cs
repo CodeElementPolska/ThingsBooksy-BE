@@ -15,13 +15,8 @@ internal sealed class AddGroupMemberCommandDataProvider : IAddGroupMemberCommand
     public AddGroupMemberCommandDataProvider(ManagementGroupsDbContext dbContext)
         => _dbContext = dbContext;
 
-    // The row lock serialises membership changes of one group, so each change gets its own version
-    // (story 017, ASM-14). It is held until the command's unit of work commits.
     public Task<ManagementGroup?> GetGroupWithMembersAsync(Guid groupId, CancellationToken ct)
-        => _dbContext.ManagementGroups
-            .FromSql($"""SELECT * FROM management_groups."ManagementGroups" WHERE "Id" = {groupId} FOR UPDATE""")
-            .Include(x => x.Members)
-            .FirstOrDefaultAsync(ct);
+        => _dbContext.LockGroupWithMembersAsync(groupId, ct);
 
     // lower(...) matches the unique expression index on the e-mail inside the jsonb Data column.
     public Task<UserReadModel?> GetUserByEmailAsync(string email, CancellationToken ct)

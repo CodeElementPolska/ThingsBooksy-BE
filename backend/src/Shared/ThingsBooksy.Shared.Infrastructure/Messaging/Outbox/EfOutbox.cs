@@ -21,6 +21,7 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
     private readonly InboxDelivery _inboxDelivery;
     private readonly IJsonSerializer _jsonSerializer;
     private readonly ILogger<EfOutbox<T>> _logger;
+    private readonly InboxRetryPolicy _retryPolicy;
 
     public bool Enabled { get; }
 
@@ -34,6 +35,7 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
         _inboxDelivery = inboxDelivery;
         _jsonSerializer = jsonSerializer;
         _logger = logger;
+        _retryPolicy = InboxRetryPolicy.From(outboxOptions.Value);
         Enabled = outboxOptions.Value.Enabled;
     }
 
@@ -86,7 +88,9 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
     /// <summary>
     /// Delivers every uncompleted stored message, oldest first, to its receiving modules (story 017,
     /// research.md R2). A message is completed (<see cref="OutboxMessage.SentAt"/>) once every receiver has
-    /// processed or parked it; until then it is offered again on the next run.
+    /// processed or parked it; until then it is offered again on the next run. A message that cannot be read,
+    /// or cannot be delivered for a reason outside a receiver's handler, is set aside
+    /// (<see cref="OutboxMessage.FailedAt"/>, FR-015) and never offered again.
     /// </summary>
     public async Task PublishUnsentAsync()
     {
@@ -97,7 +101,11 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
             return;
         }
 
-        var unsentMessages = await _set.Where(x => x.SentAt == null).OrderBy(x => x.CreatedAt).ToListAsync();
+        var now = _clock.CurrentDate();
+        var unsentMessages = await _set
+            .Where(x => x.SentAt == null && x.FailedAt == null && (x.NextAttemptAt == null || x.NextAttemptAt <= now))
+            .OrderBy(x => x.CreatedAt)
+            .ToListAsync();
         if (!unsentMessages.Any())
         {
             _logger.LogTrace($"No unsent messages found in outbox ('{module}').");
@@ -107,12 +115,15 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
         _logger.LogTrace($"Found {unsentMessages.Count} unsent messages in outbox ('{module}'), sending...");
         foreach (var outboxMessage in unsentMessages)
         {
-            var type = Type.GetType(outboxMessage.Type);
-            var message = type is null ? null : _jsonSerializer.Deserialize(outboxMessage.Data, type) as IMessage;
-            if (message is null)
+            IMessage message;
+            try
             {
-                _logger.LogError($"Invalid message type in outbox ('{module}'): '{outboxMessage.Type}', name: '{outboxMessage.Name}', " +
-                                 $"ID: '{outboxMessage.Id}' ('{module}').");
+                message = Read(outboxMessage);
+            }
+            catch (Exception exception)
+            {
+                // Set aside at once: a retry cannot make the stored event readable.
+                await SetAsideAsync(outboxMessage, exception, module, "unreadable event");
                 continue;
             }
 
@@ -125,16 +136,66 @@ public sealed class EfOutbox<T> : IOutbox where T : DbContext
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception, "There was an error when delivering a message from outbox ('{Module}'): {Name} [Message ID: {MessageId}].",
-                    module, outboxMessage.Name, outboxMessage.Id);
+                await RecordFailedDeliveryAsync(outboxMessage, message, exception, module);
                 continue;
             }
 
             outboxMessage.SentAt = _clock.CurrentDate();
+            outboxMessage.NextAttemptAt = null;
             await _dbContext.SaveChangesAsync();
             _logger.LogInformation("Completed a message from outbox ('{Module}'): {Name} [Message ID: {MessageId}, Correlation ID: {CorrelationId}].",
                 module, outboxMessage.Name, outboxMessage.Id, outboxMessage.CorrelationId);
         }
+    }
+
+    /// <summary>The stored event; throws when its type is unknown or its payload is damaged.</summary>
+    private IMessage Read(OutboxMessage outboxMessage)
+    {
+        var type = Type.GetType(outboxMessage.Type)
+                   ?? throw new InvalidOperationException($"Unknown event type: '{outboxMessage.Type}'.");
+
+        return _jsonSerializer.Deserialize(outboxMessage.Data, type) as IMessage
+               ?? throw new InvalidOperationException($"The payload is not an event of type: '{outboxMessage.Type}'.");
+    }
+
+    /// <summary>
+    /// A delivery that failed outside the receiver's handler has no record in the receiver's inbox, so it is
+    /// counted here, with the same limits (FR-004): retried after the back-off, then set aside.
+    /// </summary>
+    private async Task RecordFailedDeliveryAsync(OutboxMessage outboxMessage, IMessage message, Exception exception, string module)
+    {
+        var attempts = outboxMessage.Attempts + 1;
+        if (_retryPolicy.ShouldPark(attempts))
+        {
+            await SetAsideAsync(outboxMessage, exception, module, InboxDelivery.BusinessIdentifiers(message));
+            return;
+        }
+
+        outboxMessage.Attempts = attempts;
+        outboxMessage.LastError = FailureReason.Describe(exception);
+        outboxMessage.NextAttemptAt = _clock.CurrentDate().Add(_retryPolicy.DelayAfter(attempts));
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogWarning(exception,
+            "Delivering a message from outbox ('{Module}') failed on attempt {Attempts} of {MaxAttempts}: {Name} [Message ID: {MessageId}]; next attempt at {NextAttemptAt}.",
+            module, attempts, _retryPolicy.MaxAttempts, outboxMessage.Name, outboxMessage.Id, outboxMessage.NextAttemptAt);
+    }
+
+    /// <summary>
+    /// Marks the event as failed and writes its one Error entry (FR-015). <see cref="OutboxMessage.SentAt"/>
+    /// stays empty, so the cleanup, which removes only completed messages, keeps it.
+    /// </summary>
+    private async Task SetAsideAsync(OutboxMessage outboxMessage, Exception exception, string module, string identifiers)
+    {
+        outboxMessage.Attempts++;
+        outboxMessage.LastError = FailureReason.Describe(exception);
+        outboxMessage.NextAttemptAt = null;
+        outboxMessage.FailedAt = _clock.CurrentDate();
+        await _dbContext.SaveChangesAsync();
+
+        _logger.LogError(
+            "Integration event {EventName} was set aside in the outbox of module {Module} after {Attempts} failed attempts and will not be retried [{Identifiers}, Message ID: {MessageId}]. Last error: {LastError}",
+            outboxMessage.Name, module, outboxMessage.Attempts, identifiers, outboxMessage.Id, outboxMessage.LastError);
     }
 
     public async Task CleanupAsync(DateTime? to = null, Func<IReadOnlyCollection<Guid>, Task<IReadOnlyCollection<Guid>>>? findParked = null)

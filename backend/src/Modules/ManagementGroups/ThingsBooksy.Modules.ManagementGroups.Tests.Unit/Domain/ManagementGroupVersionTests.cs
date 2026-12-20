@@ -5,7 +5,7 @@ using ThingsBooksy.Modules.ManagementGroups.Core.Features.CreateManagementGroup;
 namespace ThingsBooksy.Modules.ManagementGroups.Tests.Unit.Domain;
 
 /// <summary>
-/// Story 017, FR-008: create sets version 1; add member, remove member and delete raise it by one;
+/// Story 017, FR-008: create sets version 1; add member, remove member, delete and restore raise it by one;
 /// the group state carries the owner apart from the non-owner members.
 /// </summary>
 public class ManagementGroupVersionTests
@@ -67,15 +67,16 @@ public class ManagementGroupVersionTests
     }
 
     [Fact]
-    [Trait("AC", "AC-14")]
-    public void Restore_DeletedGroup_KeepsVersion()
+    [Trait("AC", "AC-16")]
+    public void Restore_DeletedGroup_RaisesVersionAndMarksStateNotDeleted()
     {
         var group = CreateGroup(Guid.CreateVersion7());
         group.Delete(Now);
 
         group.Restore(Now);
 
-        Assert.Equal(2, group.Version);
+        Assert.Equal(3, group.Version);
+        Assert.False(group.ToState().Deleted);
     }
 
     private static ManagementGroup CreateGroup(Guid ownerId)

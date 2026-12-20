@@ -110,7 +110,7 @@ public class EfInbox<T> : IInbox where T : DbContext
         _dbContext.ChangeTracker.Clear();
 
         var now = _clock.CurrentDate();
-        var lastError = Describe(exception);
+        var lastError = FailureReason.Describe(exception);
         var parked = _retryPolicy.ShouldPark(attempts);
         var inboxMessage = NextState(existing, messageId, name);
         inboxMessage.Attempts = attempts;
@@ -195,17 +195,5 @@ public class EfInbox<T> : IInbox where T : DbContext
         }
 
         _set.Update(inboxMessage);
-    }
-
-    /// <summary>Messages of the exception and its inner exceptions, outermost first.</summary>
-    private static string Describe(Exception exception)
-    {
-        var messages = new List<string>();
-        for (var current = exception; current is not null; current = current.InnerException)
-        {
-            messages.Add(current.Message);
-        }
-
-        return string.Join(" ---> ", messages);
     }
 }

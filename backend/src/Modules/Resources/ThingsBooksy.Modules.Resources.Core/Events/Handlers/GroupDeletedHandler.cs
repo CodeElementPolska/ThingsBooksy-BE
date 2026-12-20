@@ -19,6 +19,17 @@ internal sealed class GroupDeletedHandler : IEventHandler<GroupDeleted>
 
     public async Task HandleAsync(GroupDeleted @event, CancellationToken cancellationToken = default)
     {
+        // The group copy is kept and marked deleted (Data.Deleted = true, higher version), so a late
+        // "group created" or membership event never makes the group usable again (story 017, AC-14).
+        // A deletion that is not newer than the copy removes nothing (AC-16).
+        if (!await _dbContext.ApplyGroupEventAsync(@event, cancellationToken))
+        {
+            return;
+        }
+
+        // Saved before the cascade, so a lost race on the copy fails before anything is removed.
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
         var now = DateTime.UtcNow;
 
         // Soft-delete all resource instances for the group (idempotent — zero rows matched is a no-op)
@@ -35,10 +46,5 @@ internal sealed class GroupDeletedHandler : IEventHandler<GroupDeleted>
             .IgnoreQueryFilters()
             .Where(x => x.GroupId == @event.GroupId)
             .ExecuteDeleteAsync(cancellationToken);
-
-        // The group copy is kept and marked deleted (Data.Deleted = true, higher version), so a late
-        // "group created" or membership event never makes the group usable again (story 017, AC-14).
-        await _dbContext.ApplyGroupEventAsync(@event, cancellationToken);
-        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

@@ -10,7 +10,7 @@ description: "Task list for 017-inbox-outbox-pattern - integration events are ne
 
 **Tests**: REQUIRED (constitution V). Acceptance tests are written blind in Phase 4, after the skeleton and the migrations. Backend tests carry `[Trait("AC", "AC-n")]`. Expected red-first set (T024): AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-10, AC-11, AC-12, AC-14, AC-15. The following may already be green before the behaviour exists, because today's code satisfies them: AC-2 (today a failed save never reaches the publish call, F-2), AC-9 (regression of today's behaviour) and AC-13 (removal deletes nothing today, ASM-3). They are kept as regression tests.
 
-**Organization** (DEC-1): Phase 1 setup → Phase 2 skeleton (data shapes only) → Phase 3 developer migrations + G2b → Phase 4 blind acceptance tests (all test infrastructure and all tests) → **Phase 5 = phase A** (US1 + US2: AC-1..AC-7, AC-9..AC-11) with a checkpoint → **Phase 6 = phase B** (US3: AC-8, AC-12..AC-15) with a checkpoint, which ends with removing the old copy entities and regenerating two migrations → Phase 7 polish and gates.
+**Organization** (DEC-1): Phase 1 setup → Phase 2 skeleton (data shapes only) → Phase 3 conductor migrations + G2b → Phase 4 blind acceptance tests (all test infrastructure and all tests) → **Phase 5 = phase A** (US1 + US2: AC-1..AC-7, AC-9..AC-11) with a checkpoint → **Phase 6 = phase B** (US3: AC-8, AC-12..AC-15) with a checkpoint, which ends with removing the old copy entities and regenerating two migrations → Phase 7 polish and gates.
 
 **Tasks are goals with acceptance.** Shapes are in `data-model.md`, mechanisms in `research.md`, event fields in `contracts/events.md`, and expected responses in the spec's access baseline. Nothing here is a code listing.
 
@@ -18,7 +18,7 @@ description: "Task list for 017-inbox-outbox-pattern - integration events are ne
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: [US1] nothing is lost, [US2] errors are retried then set aside, [US3] access follows membership
-- **Actor tags**: `CONDUCTOR`, `DEVELOPER-ONLY` and `OWNER` mark tasks that no delivery agent performs. Untagged Phase 2/5/6 tasks belong to be-writer; Phase 4 tasks belong to test-designer.
+- **Actor tags**: `CONDUCTOR` (the main session, which also generates the migrations) and `OWNER` mark tasks that no delivery agent performs. Untagged Phase 2/5/6 tasks belong to be-writer; Phase 4 tasks belong to test-designer.
 - File paths are repository-relative.
 
 ## Path Conventions
@@ -57,9 +57,9 @@ description: "Task list for 017-inbox-outbox-pattern - integration events are ne
 
 ---
 
-## Phase 3: Migrations (developer only) + G2b
+## Phase 3: Migrations (conductor only) + G2b
 
-- [ ] T010 DEVELOPER-ONLY Generate one migration per module (constitution VI): `USR.Migrations` (inbox columns, outbox index), `MG.Migrations` (inbox columns, outbox index, `ManagementGroups.Version`, the new user-copy table **plus a raw-SQL unique expression index on the e-mail inside Data**, research.md R3), and `RES.Migrations` (inbox columns, outbox index, new group-copy table). Do **not** drop the old copy tables yet; that happens in T035 (DEC-7). Refresh `generated/core-surface.json` with the tooling, run `node tools/fleet/migration-check.js --story 017-inbox-outbox-pattern` and close G2b through `decide.js` after the owner's answer that names the migration sha.
+- [ ] T010 CONDUCTOR Generate one migration per module (constitution VI): `USR.Migrations` (inbox columns, outbox index), `MG.Migrations` (inbox columns, outbox index, `ManagementGroups.Version`, the new user-copy table **plus a raw-SQL unique expression index on the e-mail inside Data**, research.md R3), and `RES.Migrations` (inbox columns, outbox index, new group-copy table). Do **not** drop the old copy tables yet; that happens in T035 (DEC-7). Refresh `generated/core-surface.json` with the tooling, run `node tools/fleet/migration-check.js --story 017-inbox-outbox-pattern` and close G2b through `decide.js` after the owner's answer that names the migration sha.
 
 **Checkpoint**: databases have the new shapes; behaviour unchanged.
 
@@ -111,7 +111,7 @@ description: "Task list for 017-inbox-outbox-pattern - integration events are ne
 - [ ] T032 [US3] Resources apply path on `ReadModel<GroupState>` (FR-009). The handlers for `GroupCreated`, `GroupMemberAdded`, `GroupMemberRemoved` and `GroupDeleted` create the copy if it is missing and otherwise apply the event only if its version is higher. `GroupDeleted` additionally keeps today's cascade (soft-delete instances, hard-delete schemas), which is idempotent. Acceptance: the group copy in the database matches the highest-version state for every arrival order of the T023 scenarios (asserted via EF); AC-14 and AC-15 become green with T033.
 - [ ] T033 [US3] Resources access checks and group lookups in every `RES.Core/Features/*/DataProviders/` that uses the old copies (F-7 list: 6 owner checks, 4 member checks, 4 `GetGroupAsync`) read the single group copy by id. A copy with `Deleted = true` behaves as a missing copy (ASM-13, ASM-16). Responses are unchanged for owners, members and never-members. Acceptance: AC-8, AC-12, AC-13, AC-14 and AC-15 green; every pre-existing Resources test green.
 - [ ] T034 [US3] Remove the old copy entities, configurations and DbSets: `MG.Core/ReadModels/UserReadModel.cs`, `RES.Core/ReadModels/GroupReadModel.cs` and `GroupMemberReadModel.cs`, with their configurations. After T028/T032/T033, nothing references them. Acceptance: build green; a search finds no reference.
-- [ ] T035 DEVELOPER-ONLY Regenerate the story migrations of **ManagementGroups and Resources** (constitution VI: `migrations remove` + `migrations add`, never stacked). They now also drop `management_groups.user_read_models`, `resources.group_read_models` and `resources.group_member_read_models`, with no data conversion (DEC-7). Re-add the raw-SQL e-mail index. Re-run `migration-check.js` and re-confirm G2b with the owner (new sha).
+- [ ] T035 CONDUCTOR Regenerate the story migrations of **ManagementGroups and Resources** (constitution VI: `migrations remove` + `migrations add`, never stacked). They now also drop `management_groups.user_read_models`, `resources.group_read_models` and `resources.group_member_read_models`, with no data conversion (DEC-7). Re-add the raw-SQL e-mail index. Re-run `migration-check.js` and re-confirm G2b with the owner (new sha).
 - [ ] T036 [US3] Phase B checkpoint: `dotnet test backend/ThingsBooksy.slnx` is fully green (AC-1..AC-15 and every pre-existing test). CONDUCTOR records a `NOTE`.
 
 **Checkpoint**: all criteria green.

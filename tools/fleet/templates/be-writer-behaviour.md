@@ -34,7 +34,7 @@ Rules of this phase:
 - The acceptance tests are read-only for you (`backend/src/Modules/*/…IntegrationTests`, `frontend/**/*.spec.ts`). Read them to understand the expected behaviour; run them with `dotnet test <module IntegrationTests project>`; never edit them. A test you believe is wrong → `status: DISPUTE_TEST` with evidence, do not work around it.
 - Do not add behaviour the spec does not ask for. If a branch is needed that no AC covers (e.g. an error path), implement the minimal safe version and record it in `assumptions` with `visible_effect: true` so the reviewer sees it.
 - Constitution and conventions in your prompt are binding; keep `SaveChangesAsync` before `PublishAsync`; keep handler constructors ≤ 4 params; DataProvider per handler.
-- Do not touch migrations. If the model must change again, stop and return `status: BLOCKED_ON_DECISION` (a second migration is not allowed; the developer regenerates the single one).
+- Do not touch migrations. If the model must change again, stop and return `status: BLOCKED_ON_DECISION` (a second migration is not allowed; the conductor regenerates the single one).
 
 Steps:
 1. Read the inputs, the red tests and the current module code for the touched features.

@@ -75,7 +75,7 @@ C3a SZKIELET        scaffold [skrypt, gdy nowy moduł]
                     be-writer ×moduł [sub]: encje (właściwości + Create), konfiguracja EF, DbSet
                     BEZ handlerów, endpointów i metod domenowych (sprawdzane skryptem: brak nowych plików
                     w katalogach handlerów/endpointów)
-                    → migracja generowana [właściciel: dotnet ef migrations add] → migration-check [skrypt, S9b]
+                    → migracja generowana [dyrygent: dotnet ef migrations add] → migration-check [skrypt, S9b]
                       (REVIEW/DESTRUCTIVE → G2b; odpowiedź związana z migration_sha)
                     → core-surface [skrypt]: dump powierzchni typów → generated/core-surface.json
 C2  TESTY (przebieg 1, ślepy)
@@ -112,7 +112,7 @@ G3                  eskalacje + raport + odbiór końcowy (właściciel)
 
 **G2b:** gdy `migration-check` (skrypt uruchamiany zaraz po `dotnet ef migrations add`, przed C2) da werdykt REVIEW lub DESTRUCTIVE, albo gdy be-writer zgłosi `schema_changes: DESTRUCTIVE` w C3a — dyrygent pyta właściciela przez AskUserQuestion i zamyka bramkę `decide.js --gate G2b` (odpowiedź niesie `migration_sha`; regeneracja migracji = nowe pytanie). Skrypt zamiast planowanego agenta `migration-reviewer` (2026-10-01): kontrola musi stać przed C2, nie w gate, a sama nazwa operacji nie rozstrzyga ryzyka — skrypt dzieli instrukcje na SAFE/REVIEW/DESTRUCTIVE z kontekstem (tabela nowa w tym Up, Down z pełnym unikalnym indeksem jak w 015) i pokazuje właścicielowi wycinki, nie werdykt „bezpieczna”.
 
-**Implementacja sesji C (2026-09-28, w toku):** `.claude/agents/be-writer.md` (C3a/C3b przez `--template be-writer-skeleton|be-writer-behaviour`), `test-designer.md` (C2, ślepy — osobny `agent_type`, bo ACL jest per typ) i `test-designer-sighted.md` (C4b). Migrację generuje deweloper między C3a a C2 (konstytucja VI). Dyrygentem jest na razie sesja główna; pierwszy przebieg: story 015.
+**Implementacja sesji C (2026-09-28, w toku):** `.claude/agents/be-writer.md` (C3a/C3b przez `--template be-writer-skeleton|be-writer-behaviour`), `test-designer.md` (C2, ślepy — osobny `agent_type`, bo ACL jest per typ) i `test-designer-sighted.md` (C4b). Migrację generuje dyrygent między C3a a C2 (decyzja właściciela D-17 z 2026-12-20; wcześniej robił to właściciel). Dyrygentem jest na razie sesja główna; pierwszy przebieg: story 015.
 
 ---
 

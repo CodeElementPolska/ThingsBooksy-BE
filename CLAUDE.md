@@ -32,7 +32,7 @@ All other rules (entity encapsulation, naming, DI pattern, schema isolation, etc
 - Run: `dotnet run --project backend/src/Bootstrapper/ThingsBooksy.Bootstrapper`
 - Test all: `dotnet test backend/ThingsBooksy.slnx` (target a specific `.csproj` for faster feedback)
 - Format: `dotnet format backend/ThingsBooksy.slnx` — also runs automatically on staged `.cs` files via Husky.NET pre-commit hook (`.husky/task-runner.json`). Run manually only when iterating mid-session before a commit.
-- EF migration add: `dotnet ef migrations add {Name} --project backend/src/Modules/{Module}/{Module}.Migrations --startup-project backend/src/Bootstrapper/ThingsBooksy.Bootstrapper`
+- EF migration add: `dotnet ef migrations add {Name} --project backend/src/Modules/{Module}/{Module}.Migrations --startup-project backend/src/Bootstrapper/ThingsBooksy.Bootstrapper --context {Module}DbContext`. The main session creates, removes and regenerates migrations itself (owner, 2026-12-20); worker agents never do. It reads the generated `Up`/`Down` and runs the tests before committing. A migration that can lose data still needs the owner's yes.
 - EF migration apply (dev only): `dotnet ef database update --project ... --startup-project ...` — integration tests apply migrations automatically via `ThingsBooksyWebAppFactory`; manual `database update` is needed only for local Docker DB.
 - PowerShell scripts: call `powershell.exe -File ...` (`pwsh` is not on PATH in Git Bash).
 
@@ -103,7 +103,7 @@ The owner does not remember ids. In everything the owner reads (chat, AskUserQue
 - **Features:** the agent fleet v4, three sessions per story, each started fresh from the repo root in PowerShell (not from inside a running Claude session):
   1. **Session A — business:** `claude --agent scrum` on the branch the story should grow from (normally `main`). Shapes the story with the owner, allocates `NNN-slug`, creates the branch and `runs/NNN-slug/story.md`, ends with gate G1 and the GitHub Story issue.
   2. **Session B — discovery:** `claude --agent dev-analyst` on the story branch. Facts from `code-researcher`/`impact-analyst`, owner decisions via `AskUserQuestion` + `tools/fleet/decide.js`, writes `specs/NNN-slug/` (spec, plan, tasks via `/speckit-plan` and `/speckit-tasks`; `/speckit-clarify` and `/speckit-analyze` only as lint; `/speckit-implement` is never used), ends with gate G2.
-  3. **Session C — delivery:** a plain session acting as conductor by `docs/agent-fleet-v4/runbook-delivery.md` (phases C1–C6: skeleton → migration by the developer → blind acceptance tests → behaviour → gate → sighted tests → review rounds → guards → DoD → G3). Agents get the PATH to a prompt built by `tools/fleet/prompt-builder.js`; scripts decide between phases; the owner decides only through `decide.js`; commits follow "Commits and pushes" below.
+  3. **Session C — delivery:** a plain session acting as conductor by `docs/agent-fleet-v4/runbook-delivery.md` (phases C1–C6: skeleton → migration by the conductor → blind acceptance tests → behaviour → gate → sighted tests → review rounds → guards → DoD → G3). Agents get the PATH to a prompt built by `tools/fleet/prompt-builder.js`; scripts decide between phases; the owner decides only through `decide.js`; commits follow "Commits and pushes" below.
   Story id = `NNN-slug` = branch = `specs/NNN-slug/` = `runs/NNN-slug/`. `runs/` and `generated/` are committed (provenance). Never run `dotnet ef database update` from an agent.
 
 ---

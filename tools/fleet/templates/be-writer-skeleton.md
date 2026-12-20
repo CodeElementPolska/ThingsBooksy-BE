@@ -27,7 +27,7 @@ Implement ONLY the skeleton tasks of `tasks.md` (the "Foundational"/skeleton pha
 - **command/query/result records** (data only, no handlers),
 - **event / IModuleClient contract records** in `Shared.Abstractions` when the plan defines them.
 
-Explicitly NOT in this phase, even if `tasks.md` lists them under the same heading: handlers, endpoints, event handlers, domain methods that change state, anything in test projects (factories, test clients, recording brokers — those belong to the test designer in the next phase), and migrations (`dotnet ef migrations add` is run by the developer; list the migration task under `tasks_remaining` with note `developer-only`).
+Explicitly NOT in this phase, even if `tasks.md` lists them under the same heading: handlers, endpoints, event handlers, domain methods that change state, anything in test projects (factories, test clients, recording brokers — those belong to the test designer in the next phase), and migrations (`dotnet ef migrations add` is run by the conductor, i.e. the main session; list the migration task under `tasks_remaining` with note `conductor-only`).
 
 Steps:
 1. Read the inputs; list the task ids you will do and the ones you will leave (with the reason) — this list goes into the result.

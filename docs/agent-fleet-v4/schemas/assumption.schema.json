@@ -6,6 +6,7 @@
   "required": ["id", "made_by", "statement", "bucket", "score"],
   "properties": {
     "id": { "type": "string", "pattern": "^ASM-[A-Z]*[0-9]+$", "description": "ASM-<n> in discovery; delivery agents prefix a letter to avoid collisions (ASM-W1 writer, ASM-T1 tester)" },
+    "title": { "type": "string", "maxLength": 90, "description": "ALWAYS fill for new entries: plain-language label, max ~12 words, no ids; shown to the owner next to the id" },
     "made_by": { "type": "string" },
     "phase": { "type": "string" },
     "statement": { "type": "string", "description": "one sentence: what was assumed" },

@@ -128,5 +128,6 @@ const statePath = path.join(runDir, 'state.json');
 const strip = o => JSON.stringify({ ...o, computed_at: undefined });
 let previous = null; try { previous = JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { /* first run */ }
 if (!previous || strip(previous) !== strip(state)) fs.writeFileSync(statePath, JSON.stringify(state, null, 2) + '\n'); else state.computed_at = previous.computed_at;
+const openDecisionLabels = decisions.filter(d => d.status === 'OPEN').map(d => { const t = d.title || d.question || ''; return `${d.id} (${t.length > 90 ? t.slice(0, 89) + '…' : t})`; });
 if (args.print) console.log(JSON.stringify(state, null, 2));
-else console.log(`status: ${story} @ ${phase} (${phaseStatus}) — gates ${Object.entries(gates).map(([g, v]) => `${g}:${v.status}`).join(' ')} — open: ${decisionsOpen.length} decisions, ${hardListWithoutDecision.length} hard-list assumptions, ${state.open_items.blockers.length} blockers`);
+else console.log(`status: ${story} @ ${phase} (${phaseStatus}) — gates ${Object.entries(gates).map(([g, v]) => `${g}:${v.status}`).join(' ')} — open: ${decisionsOpen.length} decisions${openDecisionLabels.length ? ` [${openDecisionLabels.join('; ')}]` : ''}, ${hardListWithoutDecision.length} hard-list assumptions, ${state.open_items.blockers.length} blockers`);

@@ -28,6 +28,10 @@ args['answer-ref'] = ans.owner_answer.tool_use_id || ans.owner_answer.prompt_id;
 
 const rw = (file, fn) => { const p = path.join(runDir, 'discovery', file); const rows = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []; const out = fn(rows); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, out.map(r => JSON.stringify(r)).join('\n') + '\n'); };
 
+// console output names the record in words, never a bare id (CLAUDE.md, "Talking to the owner")
+const short = s => s.length > 90 ? s.slice(0, 89) + '…' : s;
+const label = (file, id) => { const p = path.join(runDir, 'discovery', file); const r = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).find(x => x.id === id) : null; const t = r?.title || r?.question || r?.statement; return t ? `${id} (${short(t)})` : id; };
+
 if (args.gate) {
   // close a gate with the owner's answer as provenance; the status is explicit (no guessing from words)
   if (!['G1', 'G2', 'G2b', 'G3'].includes(args.gate) || !['PASSED', 'REJECTED'].includes(args.status)) { console.error('decide: --gate needs G1|G2|G2b|G3 and --status PASSED|REJECTED'); process.exit(1); }
@@ -66,11 +70,11 @@ if (args.gate) {
   if (!found) { console.error(`decide: ${args.decision} not found in decisions.jsonl`); process.exit(3); }
   // a decision is NOT a gate: gates are closed only by `decide --gate G2 --status PASSED|REJECTED`
   fs.appendFileSync(journalPath, JSON.stringify({ at: new Date().toISOString(), event: 'DECISION', status: 'DECIDED', reason: args.decision, owner_answer: { tool_use_id: ans.owner_answer.tool_use_id } }) + '\n');
-  console.log(`decide: ${args.decision} DECIDED by owner (ref ${args['answer-ref']})`);
+  console.log(`decide: ${label('decisions.jsonl', args.decision)} DECIDED by owner (ref ${args['answer-ref']})`);
 } else {
   if (!args.replacement) { console.error('decide: --veto requires --replacement DEC-n'); process.exit(1); }
   let found = false;
   rw('assumptions.jsonl', rows => rows.map(a => a.id === args.veto ? (found = true, { ...a, veto: { answer_ref: args['answer-ref'], replacement_decision_id: args.replacement } }) : a));
   if (!found) { console.error(`decide: ${args.veto} not found in assumptions.jsonl`); process.exit(3); }
-  console.log(`decide: ${args.veto} vetoed by owner → ${args.replacement}`);
+  console.log(`decide: ${label('assumptions.jsonl', args.veto)} vetoed by owner → ${label('decisions.jsonl', args.replacement)}`);
 }

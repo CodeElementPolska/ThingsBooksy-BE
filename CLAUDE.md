@@ -84,6 +84,19 @@ All other rules (entity encapsulation, naming, DI pattern, schema isolation, etc
 
 ---
 
+## Talking to the owner: never a bare identifier
+
+The owner does not remember ids. In everything the owner reads (chat, AskUserQuestion, summaries, resume files, reports, issue text, commit messages), never write a fleet id or status code alone. This covers DEC-, ASM-, AC-, FR-, SC-, US, T0nn, F-, R, D-, gates G1–G3, phases C1–C6 and statuses such as DISPUTE_TEST.
+
+- Write `ID (what it is about, in plain words)`, in the language of the conversation: `DEC-14 (kto naprawia pomocnik testowy, który nie widzi usuniętych grup)`. Later in the same message use the words, not the id.
+- Say what it means for the developer, not the category: "AC-14 (acceptance criterion)" is not enough.
+- Take the text from the record's `title`; if there is none, read the record and summarise it. Never guess. If you cannot find it, say so.
+- No ranges or lists of bare ids ("T025–T029"): say what the group does. Ids restart in every story, so name the story when it is not the current one.
+- Every new decision or assumption gets a `title`.
+- Machine-read text keeps the exact bare id: JSON id fields, command arguments, `[Trait("AC", …)]`, `[AC-n]`, `- [ ] Tnnn`, `rule_ref`. AskUserQuestion option labels stay identical to `options[].label`, and the question text identical to `question` in `decisions.jsonl`.
+
+---
+
 ## Workflow
 
 - **Small bugfixes / single-file changes:** edit directly. No SpecKit, no agent pipeline.

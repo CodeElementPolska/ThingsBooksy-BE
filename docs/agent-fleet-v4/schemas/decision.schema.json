@@ -6,6 +6,7 @@
   "required": ["id", "question", "context", "options", "recommendation", "argument_against", "consequences", "status"],
   "properties": {
     "id": { "type": "string", "pattern": "^DEC-[0-9]+$" },
+    "title": { "type": "string", "maxLength": 90, "description": "ALWAYS fill for new entries: plain-language label, max ~12 words, no ids; shown to the owner next to the id" },
     "asked_by": { "type": "string", "description": "agent_type that raised it (dev-analyst, be-writer…)" },
     "phase": { "type": "string" },
     "hard_list_category": {

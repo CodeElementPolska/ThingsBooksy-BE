@@ -1,9 +1,9 @@
 {
   "story": "017-inbox-outbox-pattern",
   "branch": "017-inbox-outbox-pattern",
-  "computed_at": "2026-12-20T13:44:25.293Z",
-  "phase": "C4",
-  "phase_status": "PASSED",
+  "computed_at": "2026-12-20T14:07:07.275Z",
+  "phase": "C5",
+  "phase_status": "RUNNING",
   "gates": {
     "G1": {
       "status": "PASSED",
@@ -25,16 +25,17 @@
     }
   },
   "artifacts": {
-    "ac-matrix.json": "895f4d0398230b88f647e7ec82c4d5e29d621c3d0a022ec6344fea9f0d717415",
+    "ac-matrix.json": "a0ea21b94fe915e8522d17af5dbdbd14871346401e27fe5f03a3219191500762",
     "baseline.json": "1b95194f91e5e4e799453e9104bbbd9270eb549a9144845ff301ddc5ee2120bb",
     "capability-report.jsonl": "ef45dade8e076922c3ecc5d9d37c9790b628dbc7c70147836c816a6a1df58d15",
     "contract-delta.overlay.json": "5d9b713a3aabbee29002ae864f675440fa31127ecb9d6595c7bb7a3e363b7e2b",
     "contract-diff.json": "d09635a045598d2fe358d6ce4f6e446f69637cba0c240b9f2e1be238b1c70619",
     "contract-next.json": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79",
+    "coverage-gaps.json": "91723049b509c22ebea4aa97717313b2576646c7bdaab6b130aeb1368445aecf",
     "critique/premortem-critic.json": "500a77f641072fede06e0b07d49c1fdc9495cdfd628ffffb1fd21196c47fa625",
     "critique/scope-critic.json": "9ee65e50e71043ed403825dc9fcf9781ad78a583101e18c1cd08b8ff87ba5287",
     "discovery/assumptions.jsonl": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317",
-    "discovery/decisions.jsonl": "b6bd9ef3597c09b955fc90cf31c2af31a58fd5373803155ff4af9a9036fb1a2b",
+    "discovery/decisions.jsonl": "fe3c187e9364a0aeb1d719c18623010bf1d3964993c3a05ed37975d86791b008",
     "discovery/facts.jsonl": "a5d640f14bc05e7dbc3c54a329c9d806b10cfb129b41bf5b4d94829af431d622",
     "discovery/questions/1.md": "615ef98faf7efa01a0d8b2596d733e9d75598e5ee5c7fad58e76638890301547",
     "discovery/questions/10.md": "0f1daac63db2587a6b534ad840c8bb8b057e58105d69a31a6b104736075eb1f9",
@@ -63,7 +64,7 @@
     "discovery/round-2.md": "d132ed4cd5a1ed741ca0b7fea124ca382a8511ecf763e3a4373228cea6b8df7d",
     "discovery/round-3.md": "26dbfdfd222084b342b2bdd9d50b0ed32af00868241948b32a882293c8604b72",
     "discovery/round-4.md": "f95fddaf094498a2b2390716eedf6c2697e0d70f7e189d9c5baddbc516f6ca45",
-    "gate.json": "729d9a144ddb2773ca0abf6e4f6e5581c68bf8325e86943f8990e0d00abe0dec",
+    "gate.json": "d54f041665d81eec9951811c15065c51ff88d5d29fbac315b29e3843659dadfe",
     "impl/be-writer.C3a.mg/result.json": "0b80bc379c93f55d54186e4a4cb92829c14c17bfe6c192329bb10cbba3d74d84",
     "impl/be-writer.C3a.res/result.json": "1b008f48e34ffd372502fb21ce3705a6905b973fe1692611833ed87a9aa937ff",
     "impl/be-writer.C3a.shared/result.json": "af40e025734ee3fbe0b80db61ebb2614307c1c08770fa397ff897e86a1696138",
@@ -72,11 +73,13 @@
     "impl/be-writer.C3b.shared/result.json": "b09cfeda3d40e179464d415cd02e5057e1d9122ca770c353527d0eecb181a7b4",
     "impl/be-writer.C3b.t034/result.json": "27e238719c914a96249eecf16742b91a39df0b2a9cd22b465c59978ca46b598e",
     "impl/test-designer-sighted.C2.c2fix/result.json": "1bcc981770b726b9425ccb62f5dd536d1549fcdd3f3335f1f5fbb073b3c25641",
+    "impl/test-designer-sighted.C4b.mg/result.json": "e21d3c0a59325a29a9519739638974bfd648d73e090e7523e90eb455929c1667",
+    "impl/test-designer-sighted.C4b.res/result.json": "3ba3e35f1d6fba4961a05e76837390e841767123b01cdbde41b131bc7bceccb7",
     "impl/test-designer.C2.mg/result.json": "a1c859249c2aad743797668c8e215b2b2e86a8e2e90d58909b082e3b6997d655",
     "impl/test-designer.C2.res/result.json": "9dce8ee5992558fcacc416251148525eb41d340cc7c4c5d148030949061a4835",
     "impl/test-designer.C2.shared/result.json": "4c2150a5f9e6b4accd5f12ddc3a9609de79703703ba041fa636e6c0c54c8d032",
     "issue-body.md": "84544d57adead00beea0a714cb63e24d252ea78dd99044606d385cffe73b9429",
-    "journal.jsonl": "8e8955aca7e10b440562ae5f6ddd5211f34add88753bd751c11abbcccc275de8",
+    "journal.jsonl": "56a9bff43a7900d6ff88161a2bdfa96b6d40bc1a871f27d53de9e36021f0910a",
     "migration-check.json": "207f7c0fbbe8774a09b61541198c43ebf8868e5cabfbfe647c08947a7072d69f",
     "prompts/be-writer-behaviour.mg.json": "6f9795c0ec9b406f77cd0cde37cd0f904d27445cda2a24fc5653e4fc878d9c26",
     "prompts/be-writer-behaviour.mg.md": "f5d78bff3d019a098e4f9ac3cf88b40399ac08958e672a5e95531e2b4dc5f3c3",
@@ -126,10 +129,20 @@
     "prompts/impact-analyst.md": "0669ed36e9b4c8c9ad00adcd998324e49eb0af55f39825cd2cf321a069d64f9a",
     "prompts/premortem-critic.json": "71a1bff794a39502a2fcff5f47e38d28335ce35becd88e6c434d66e6e1c439f2",
     "prompts/premortem-critic.md": "afbb0bf4ebb587b569716ca9946f60ca5838fcf43d65147eca9c675605993eed",
+    "prompts/review-maintainability.json": "dd9b79b4bae0809a1073abd1490cb24aab069e5f3b75d27c00f4a8dbf4551859",
+    "prompts/review-maintainability.md": "591b9d25dce3ed20f1cdaa2b96504a6a258856c74f069525272a621e940cc576",
+    "prompts/review-security-authz.json": "3f2793c4f3e17ec63db5218da84288b2f849f889a8e8d85f6ae18573b79bff54",
+    "prompts/review-security-authz.md": "d2e7f6d5a9a5196035b0fca48368364f27eb6ffa5e810c21cb33b38e91e55534",
+    "prompts/review-spec-conformance.json": "84cbe580cc15c80a7b8b09edcd803da063db12f57d422a4a58f65299eb91852d",
+    "prompts/review-spec-conformance.md": "310642075a1d077a85d530f6daedbff39072b53674fc6ba3fa61e7ed2eef86eb",
     "prompts/scope-critic.json": "abfeb7821b857060777a9839ae83535b11f8a60de4c7c6fe266ac67714bdaf50",
     "prompts/scope-critic.md": "55df59a4a685960fc62ed47e008e786682518ba713876f898edeff43e68f4100",
     "prompts/test-designer-fix.c2fix.json": "ae217b72f801a140908bf32b0f0cedef8f3058340f34fb7221ad7dbf6917fec5",
     "prompts/test-designer-fix.c2fix.md": "add2078d46e32c5bcdd9ef2a84baa5f1eb427f1195a1fbbe1f72d444ecc66612",
+    "prompts/test-designer-sighted.mg.json": "ffdb2e454226c654f24af19da5451e92390b853d922fa9ad1bc87cf68333910f",
+    "prompts/test-designer-sighted.mg.md": "7bd92b227615758260a9d0b1379eff2a5c31d05bf576a6e9f2c29d5b9e267f72",
+    "prompts/test-designer-sighted.res.json": "49758e3384b2d1b229e36d97c784bb09643f365478feeccef5981919632054eb",
+    "prompts/test-designer-sighted.res.md": "11017d19c9096c6bde88230eecf10fe1e5eff8dbb0edc8178b4bb33d1ac12ce0",
     "prompts/test-designer.mg.json": "67401c61b7998988705a9558cbd6e3e9a7e550bff7a75d1c76ba2b7527e5e7b7",
     "prompts/test-designer.mg.md": "9fdc526d42c0cdec02d5624edcb040ecae2708c107b6c0c662b2b3de5bdfaad1",
     "prompts/test-designer.res.json": "5e2c188ab6d7881e9952bd97d492d0bea2be9419be7761652972257dd5885e05",
@@ -142,6 +155,12 @@
     "questions/3.md": "1e455a5193af641a3c989af367f2a024badfcb9f913a9e5ee18732727ac8809e",
     "questions/4.md": "9e4e7df401eda9efac4d5bf99b0a63d2d5f3b7b8623b918ee3aa95f2243af8b0",
     "review/round-0/dedup.json": "4e5536b8d4376f8950e88484870b3d83b74aae1b60284067c051be5157ccd795",
+    "review/round-1/dedup.json": "470dd270df36f367af7332cd0c5b79a33b98700664583bc6c5f3479b78add806",
+    "review/round-1/diff.patch": "ea38f6da8490acaf8ba851aac95018b0689185af4895828304fd5661802c0faa",
+    "review/round-1/review-maintainability.findings.json": "9b8eb901974b82aff1a3173c18f1a09b8c67251ecc8f300a4a214c00d64b1d78",
+    "review/round-1/review-security-authz.findings.json": "ac9ebcb8968de27b70a4b47dc49d8f8682e3c697e8d7f680069e9149439ed528",
+    "review/round-1/review-spec-conformance.findings.json": "dc97e4d466bf0d1f220c8bbd612acd63f457deaf7500dd5d809daca55118d1a9",
+    "review/round-1/scope.json": "02f46a0a6b301caddb1ec10a46908ff23332dc886dbf6113a9efb0948e5142df",
     "session-c-prompt.md": "5bbf256d1815a657b19aaec9f710959863b6adbc1bc9b45fb3061ad5184b3415",
     "session-c-resume.md": "bf2841eb75fa1fe6c14bfdf48ea9de85367beaf871a650ad07ce4891c8f9270c",
     "skeleton-check.json": "4d28e67c94cdb56c9bab3701b1b2b76f9fc189d40770e8ec8ae40038fda40dce",
@@ -152,20 +171,34 @@
     "generated/core-surface.json": "159e603a8c77a0368d3fe0dd919c5b268a8e6545bf32acd1a11cc6057071f85f",
     "specs/spec.md": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7",
     "specs/plan.md": "32ff18339653521e47557ead9910184f58cb6ba003993bdf262ac830ff46851d",
-    "specs/tasks.md": "d38a6db414496a16ac882cac4bf52888b39bc33c6ccbada9d91b08a601913300"
+    "specs/tasks.md": "5d538bc8096dee04b51e52bcb6c8a52021420faef3d101e1bdae2d78fa091b51"
   },
   "acceptance_tests_hash": "bd611f28928f5e58b696aa7edea9eed9afe88946b24682623b3eb4c595bbcbf2",
   "rounds": {
     "C4": 0,
-    "C5": 0
+    "C5": 1
   },
   "open_items": {
-    "decisions_open": [],
+    "decisions_open": [
+      "DEC-15",
+      "DEC-16",
+      "DEC-17"
+    ],
     "hard_list_assumptions_without_decision": [],
-    "blockers": [],
+    "blockers": [
+      "review-security-authz-1-1",
+      "review-security-authz-1-2",
+      "review-spec-conformance-1-1"
+    ],
     "disputes": [],
-    "unspecified_behaviour": []
+    "unspecified_behaviour": [
+      "review-spec-conformance-1-2",
+      "review-spec-conformance-1-3",
+      "review-spec-conformance-1-4",
+      "review-spec-conformance-1-5",
+      "review-spec-conformance-1-6"
+    ]
   },
-  "last_run_id": "017-inbox-outbox-pattern-be-writer-t034-mxvtdjyy",
+  "last_run_id": "017-inbox-outbox-pattern-review-spec-conformance-mxvx0api",
   "tokens_spent": 2031121
 }

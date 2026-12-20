@@ -142,6 +142,8 @@ public void Restore(DateTime now)
 
 Read-models do **not** have mutation methods. They are replaced entirely via `Upsert`.
 
+**Exception — versioned copies:** types derived from the shared base class `ReadModel<TData>` (`Shared.Infrastructure/ReadModels`) are created with `Upsert` and updated in place with the inherited `Apply(event)`, which changes `Version` and `Data` only when the event's version is higher. Only this base class may use `protected set` for `Id`, `Version` and `Data`, so that the derived `Upsert` can fill them. Subclasses add no mutation methods of their own. (Owner decision, story 017.)
+
 ---
 
 ## Computed properties

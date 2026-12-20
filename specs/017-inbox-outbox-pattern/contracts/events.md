@@ -11,6 +11,7 @@
 | `GroupMemberAdded` | `(Guid GroupId, Guid UserId)` | `+ long Version, GroupState Data` and implements `IReadModelEvent<GroupState>` | Resources |
 | `GroupMemberRemoved` | `(Guid GroupId, Guid UserId)` | `+ long Version, GroupState Data` and implements `IReadModelEvent<GroupState>` | Resources |
 | `GroupDeleted` | `(Guid GroupId)` | `+ long Version, GroupState Data (Deleted = true)` and implements `IReadModelEvent<GroupState>` | Resources (copy plus the existing cascade: soft-delete instances, hard-delete schemas) |
+| `GroupRestored` | did not exist | **new** `(Guid GroupId)` `+ long Version, GroupState Data (Deleted = false)` and implements `IReadModelEvent<GroupState>` (AC-16) | Resources (group copy) |
 | `ResourceSchemaCreatedEvent`, `ResourceSchemaDeletedEvent`, `ResourceInstanceCreatedEvent`, `ResourceInstanceDeletedEvent` | unchanged | unchanged | none (they are completed without delivery, ASM-9) |
 
 New shared records:

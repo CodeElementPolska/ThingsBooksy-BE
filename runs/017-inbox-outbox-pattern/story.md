@@ -68,6 +68,15 @@ acceptance_criteria:
     given: "a person who was removed from a group and then added to the same group again"
     when: "both changes have been delivered to Resources"
     then: "the person can use the group's resources like any other member"
+  - id: AC-16
+    role: owner
+    given: "a deleted group that its owner restores"
+    when: "the restore has been delivered to Resources, without any further membership change"
+    then: "the owner and the members can use the group in Resources again; schemas and instances removed by the earlier deletion do not come back, and a deletion event that arrives after the restore removes nothing"
+  - id: AC-17
+    given: "a stored event that cannot be read, or cannot be delivered for a reason outside the receiving module's handler"
+    when: "the delivery worker reaches it"
+    then: "it is set aside like any other failed event (kept, not retried any more, logged once as an error) and later events of the same module are still delivered"
 out_of_scope:
   - "External message broker (RabbitMQ, Kafka) — delivery stays in-process, only the guarantee changes"
   - "Reconciliation or backfill of data already lost before this story (for Availability separately: #32)"
@@ -76,7 +85,7 @@ out_of_scope:
   - "Alerts or monitoring beyond the log entry of AC-6"
   - "Any frontend change for the delivery window (AC-9) — the user gets today's response, no new message"
   - "Story 2 of epic #48: Outbox/Inbox as a mandatory module standard (constitution, convention, scaffold-module, architecture-guard check)"
-  - "New events other than what AC-8, AC-14 and AC-15 need to propagate membership changes to Resources"
+  - "New events other than what AC-8, AC-14, AC-15 and AC-16 need to propagate membership changes to Resources"
   - "Any change of who may remove a member from a group"
 rejected_alternatives:
   - option: "Retry a failing event forever"

@@ -15,6 +15,35 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                 name: "user_read_models",
                 schema: "management_groups");
 
+            migrationBuilder.AddColumn<int>(
+                name: "Attempts",
+                schema: "management_groups",
+                table: "Outbox",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "FailedAt",
+                schema: "management_groups",
+                table: "Outbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "LastError",
+                schema: "management_groups",
+                table: "Outbox",
+                type: "text",
+                nullable: true);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "NextAttemptAt",
+                schema: "management_groups",
+                table: "Outbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
             migrationBuilder.AddColumn<long>(
                 name: "Version",
                 schema: "management_groups",
@@ -86,6 +115,26 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
 
             migrationBuilder.DropIndex(
                 name: "IX_Outbox_SentAt_CreatedAt",
+                schema: "management_groups",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "Attempts",
+                schema: "management_groups",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "FailedAt",
+                schema: "management_groups",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "LastError",
+                schema: "management_groups",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "NextAttemptAt",
                 schema: "management_groups",
                 table: "Outbox");
 

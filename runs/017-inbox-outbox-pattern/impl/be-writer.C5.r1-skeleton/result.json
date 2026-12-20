@@ -1,0 +1,104 @@
+{
+  "provenance": {
+    "author_agent": "be-writer",
+    "run_id": "017-inbox-outbox-pattern-be-writer-r1-mxvxdfuv",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C3a",
+    "inputs": [
+      {
+        "path": "specs/017-inbox-outbox-pattern/spec.md",
+        "sha256": "4d23bb65e177805a4a1bcb6d455e986a439e8c94f85c9b750ecde11687c7e17d"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/plan.md",
+        "sha256": "32ff18339653521e47557ead9910184f58cb6ba003993bdf262ac830ff46851d"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/tasks.md",
+        "sha256": "39db5a593769f76abaf9c4c55aa969d8c63998cd21be71d4632b6b04385af569"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/data-model.md",
+        "sha256": "5eceff9cff85ca7a398ca405b752622f529e1975231b164c6d0aad15ac474fa8"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/contracts/events.md",
+        "sha256": "edb574518627b5a97e6ee0002b8c74b820cc27788a24b8705a80eec679f39b11"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/story.md",
+        "sha256": "ce2718d9868bf5d6036fa1a377bb940892451afc2c453b4ac930b3f7733e0095"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/contract-next.json",
+        "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/discovery/decisions.jsonl",
+        "sha256": "eecf52b6e6f826fd50f80a6bcd27f3981a759044dec35e979437216d5383c996"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/discovery/assumptions.jsonl",
+        "sha256": "bf044e1f28c644f26958fdb31805b9f749793841d014c44c4c07bc87c9f7c317"
+      }
+    ],
+    "schema_version": "1"
+  },
+  "status": "DONE",
+  "tasks_completed": [
+    "T041"
+  ],
+  "tasks_remaining": [
+    "T042",
+    "T043",
+    "T044"
+  ],
+  "files_changed": [
+    "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupRestored.cs",
+    "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxMessage.cs"
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-W15",
+      "title": "Skeleton check flags OutboxMessage.cs although T041 requires that file",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "T041 is reported as completed although skeleton-check does not report 0 violations, because the only violation caused by this run is the file path of OutboxMessage.cs, which T041 names explicitly.",
+      "bucket": "ASSUME",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": true,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "Keep the fields in OutboxMessage.cs, mark T041 completed and report the violation; the conductor accepts it with a journal NOTE, as for T009.",
+      "rationale": "The change is four auto-properties with no behaviour; the same checker limitation was accepted for the same file in T009.",
+      "consequence_if_wrong": "T041 has to be unticked until the checker allows shared entity shapes in Shared.Infrastructure; the code would not change."
+    },
+    {
+      "id": "ASM-W16",
+      "title": "No new database index for the new outbox fields",
+      "made_by": "be-writer",
+      "phase": "C3a",
+      "statement": "The outbox index stays (SentAt, CreatedAt); NextAttemptAt and FailedAt are not indexed.",
+      "bucket": "NO_ASK",
+      "score": {
+        "hard_list": false,
+        "reversible_cheaply": false,
+        "visible_effect": false,
+        "has_recommendation": true
+      },
+      "default_chosen": "Index unchanged",
+      "rationale": "data-model.md lists only this index for OutboxMessage.",
+      "evidence": "specs/017-inbox-outbox-pattern/data-model.md:18",
+      "consequence_if_wrong": "An index would need another regeneration of the three migrations."
+    }
+  ],
+  "decisions_needed": [],
+  "local_checks": {
+    "build": "PASSED",
+    "unit_tests": "PASSED",
+    "format": "PASSED"
+  },
+  "schema_changes": "ADDITIVE"
+}

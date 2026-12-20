@@ -73,8 +73,8 @@ const downOps = r => r.down.map(o => `${o.op}:${o.bucket}`);
     '20260423113315_Init.cs': 'CLEAR', '20260511001231_InitResources.cs': 'CLEAR', '20260422122355_InitialCreate.cs': 'CLEAR',
     '20260514124150_AddTokenRevocations.cs': 'CLEAR', '20260511133835_AddDescriptionToResourceInstance.cs': 'CLEAR',
     '20260514155140_AddResourceTypeUniqueAndCursorIndexes.cs': 'REVIEW', '20260514155109_AddGroupOwnerNameUniqueIndex.cs': 'REVIEW', '20260928111659_SoftDeleteResourceTypeUniqueIndex.cs': 'REVIEW',
-    '20261007131957_RenameResourceTypeToResourceSchema.cs': 'REVIEW', '20261009113053_ReliableIntegrationEvents.cs': 'CLEAR',
-    '20261220122742_ReliableIntegrationEvents.cs': 'DESTRUCTIVE', '20261220122757_ReliableIntegrationEvents.cs': 'DESTRUCTIVE',
+    '20261007131957_RenameResourceTypeToResourceSchema.cs': 'REVIEW', '20261220141417_ReliableIntegrationEvents.cs': 'CLEAR',
+    '20261220141429_ReliableIntegrationEvents.cs': 'DESTRUCTIVE', '20261220141441_ReliableIntegrationEvents.cs': 'DESTRUCTIVE',
   };
   const ls = spawnSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).stdout.split('\n').filter(isMigrationFile);
   check('golden set covers every migration in the repo', ls.length === Object.keys(expected).length && ls.every(p => path.basename(p) in expected), ls.map(p => path.basename(p)).join(','));

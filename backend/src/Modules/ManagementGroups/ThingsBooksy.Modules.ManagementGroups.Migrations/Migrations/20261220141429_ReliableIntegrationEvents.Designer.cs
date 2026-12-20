@@ -13,7 +13,7 @@ using ThingsBooksy.Modules.ManagementGroups.Core.DAL;
 namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
 {
     [DbContext(typeof(ManagementGroupsDbContext))]
-    [Migration("20261220122742_ReliableIntegrationEvents")]
+    [Migration("20261220141429_ReliableIntegrationEvents")]
     partial class ReliableIntegrationEvents
     {
         /// <inheritdoc />
@@ -146,6 +146,9 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("CorrelationId")
                         .HasColumnType("uuid");
 
@@ -156,9 +159,18 @@ namespace ThingsBooksy.Modules.ManagementGroups.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("FailedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("SentAt")
                         .HasColumnType("timestamp without time zone");

@@ -14,6 +14,35 @@ namespace ThingsBooksy.Modules.Users.Migrations.Migrations
             migrationBuilder.AddColumn<int>(
                 name: "Attempts",
                 schema: "users",
+                table: "Outbox",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "FailedAt",
+                schema: "users",
+                table: "Outbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "LastError",
+                schema: "users",
+                table: "Outbox",
+                type: "text",
+                nullable: true);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "NextAttemptAt",
+                schema: "users",
+                table: "Outbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "Attempts",
+                schema: "users",
                 table: "Inbox",
                 type: "integer",
                 nullable: false,
@@ -52,6 +81,26 @@ namespace ThingsBooksy.Modules.Users.Migrations.Migrations
         {
             migrationBuilder.DropIndex(
                 name: "IX_Outbox_SentAt_CreatedAt",
+                schema: "users",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "Attempts",
+                schema: "users",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "FailedAt",
+                schema: "users",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "LastError",
+                schema: "users",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "NextAttemptAt",
                 schema: "users",
                 table: "Outbox");
 

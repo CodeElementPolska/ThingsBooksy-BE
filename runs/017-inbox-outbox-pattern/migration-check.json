@@ -3,79 +3,9 @@
   "commit": "e529240b8a428483adf266d2e566ea7745134f6b",
   "files": [
     {
-      "path": "backend/src/Modules/Users/ThingsBooksy.Modules.Users.Migrations/Migrations/20261009113053_ReliableIntegrationEvents.cs",
+      "path": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Migrations/Migrations/20261220141429_ReliableIntegrationEvents.cs",
       "change": "added",
-      "sha256": "35855188d7f1efcc112bb4704982b8018c68f341b95174b520c3236c932ab497",
-      "up": [
-        {
-          "op": "AddColumn",
-          "bucket": "SAFE",
-          "line": 14,
-          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
-        },
-        {
-          "op": "AddColumn",
-          "bucket": "SAFE",
-          "line": 22,
-          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
-        },
-        {
-          "op": "AddColumn",
-          "bucket": "SAFE",
-          "line": 29,
-          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"text\",\nnullable: true)"
-        },
-        {
-          "op": "AddColumn",
-          "bucket": "SAFE",
-          "line": 36,
-          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
-        },
-        {
-          "op": "CreateIndex",
-          "bucket": "SAFE",
-          "line": 43,
-          "snippet": "migrationBuilder.CreateIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"users\",\ntable: \"Outbox\",\ncolumns: new[] { \"SentAt\", \"CreatedAt\" })"
-        }
-      ],
-      "down": [
-        {
-          "op": "DropIndex",
-          "bucket": "SAFE",
-          "line": 53,
-          "snippet": "migrationBuilder.DropIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"users\",\ntable: \"Outbox\")"
-        },
-        {
-          "op": "DropColumn",
-          "bucket": "SAFE",
-          "line": 58,
-          "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"users\",\ntable: \"Inbox\")"
-        },
-        {
-          "op": "DropColumn",
-          "bucket": "SAFE",
-          "line": 63,
-          "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"users\",\ntable: \"Inbox\")"
-        },
-        {
-          "op": "DropColumn",
-          "bucket": "SAFE",
-          "line": 68,
-          "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"users\",\ntable: \"Inbox\")"
-        },
-        {
-          "op": "DropColumn",
-          "bucket": "SAFE",
-          "line": 73,
-          "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"users\",\ntable: \"Inbox\")"
-        }
-      ],
-      "verdict": "CLEAR"
-    },
-    {
-      "path": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Migrations/Migrations/20261220122742_ReliableIntegrationEvents.cs",
-      "change": "added",
-      "sha256": "74052f37c21ec74b3d07411bd7e46c795b217641958e5b1c008e7c04f0686f62",
+      "sha256": "a24fe1c5ca0eeabef2af1391e02b5061ca2a0f4da05074a2cd27c133c49b1baf",
       "up": [
         {
           "op": "DropTable",
@@ -87,49 +17,73 @@
           "op": "AddColumn",
           "bucket": "SAFE",
           "line": 18,
-          "snippet": "migrationBuilder.AddColumn<long>(\nname: \"Version\",\nschema: \"management_groups\",\ntable: \"ManagementGroups\",\ntype: \"bigint\",\nnullable: false,\ndefaultValue: 0L)"
+          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"management_groups\",\ntable: \"Outbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
           "line": 26,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"management_groups\",\ntable: \"Outbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 33,
+          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"management_groups\",\ntable: \"Outbox\",\ntype: \"text\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 40,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"management_groups\",\ntable: \"Outbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 47,
+          "snippet": "migrationBuilder.AddColumn<long>(\nname: \"Version\",\nschema: \"management_groups\",\ntable: \"ManagementGroups\",\ntype: \"bigint\",\nnullable: false,\ndefaultValue: 0L)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 55,
           "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"management_groups\",\ntable: \"Inbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
-          "line": 34,
+          "line": 63,
           "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"management_groups\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
-          "line": 41,
+          "line": 70,
           "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"management_groups\",\ntable: \"Inbox\",\ntype: \"text\",\nnullable: true)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
-          "line": 48,
+          "line": 77,
           "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"management_groups\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
         },
         {
           "op": "CreateTable",
           "bucket": "SAFE",
-          "line": 55,
+          "line": 84,
           "snippet": "migrationBuilder.CreateTable(\nname: \"user_copies\",\nschema: \"management_groups\",\ncolumns: table => new\n{\nId = table.Column<Guid>(type: \"uuid\", nullable: false),\nVersion = table.Column<long>(type: \"bigint\", nullable: false),\nData = table.Column<string>(type: \"jsonb\", nullable: false)\n},\nconstraints: table =>\n{\ntable.PrimaryKey(\"PK_user_copies\", x => x.Id);\n…"
         },
         {
           "op": "Sql",
           "bucket": "DESTRUCTIVE",
-          "line": 69,
+          "line": 98,
           "note": "raw SQL is never analysed — always the owner's call",
           "snippet": "migrationBuilder.Sql(\"CREATE UNIQUE INDEX \\\"IX_user_copies_Data_Email\\\" ON management_groups.user_copies (lower(\\\"Data\\\"->>'Email'));\")"
         },
         {
           "op": "CreateIndex",
           "bucket": "SAFE",
-          "line": 71,
+          "line": 100,
           "snippet": "migrationBuilder.CreateIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"management_groups\",\ntable: \"Outbox\",\ncolumns: new[] { \"SentAt\", \"CreatedAt\" })"
         }
       ],
@@ -137,71 +91,95 @@
         {
           "op": "Sql",
           "bucket": "REVIEW",
-          "line": 81,
+          "line": 110,
           "note": "rollback may fail or lose data",
           "snippet": "migrationBuilder.Sql(\"DROP INDEX management_groups.\\\"IX_user_copies_Data_Email\\\";\")"
         },
         {
           "op": "DropTable",
           "bucket": "SAFE",
-          "line": 83,
+          "line": 112,
           "snippet": "migrationBuilder.DropTable(\nname: \"user_copies\",\nschema: \"management_groups\")"
         },
         {
           "op": "DropIndex",
           "bucket": "SAFE",
-          "line": 87,
+          "line": 116,
           "snippet": "migrationBuilder.DropIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"management_groups\",\ntable: \"Outbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 92,
+          "line": 121,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"management_groups\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 126,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"management_groups\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 131,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"management_groups\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 136,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"management_groups\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 141,
           "snippet": "migrationBuilder.DropColumn(\nname: \"Version\",\nschema: \"management_groups\",\ntable: \"ManagementGroups\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 97,
+          "line": 146,
           "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"management_groups\",\ntable: \"Inbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 102,
+          "line": 151,
           "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"management_groups\",\ntable: \"Inbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 107,
+          "line": 156,
           "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"management_groups\",\ntable: \"Inbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 112,
+          "line": 161,
           "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"management_groups\",\ntable: \"Inbox\")"
         },
         {
           "op": "CreateTable",
           "bucket": "SAFE",
-          "line": 117,
+          "line": 166,
           "snippet": "migrationBuilder.CreateTable(\nname: \"user_read_models\",\nschema: \"management_groups\",\ncolumns: table => new\n{\nId = table.Column<Guid>(type: \"uuid\", nullable: false),\nEmail = table.Column<string>(type: \"character varying(256)\", maxLength: 256, nullable: false)\n},\nconstraints: table =>\n{\ntable.PrimaryKey(\"PK_user_read_models\", x => x.Id);\n})"
         },
         {
           "op": "CreateIndex",
           "bucket": "SAFE",
-          "line": 130,
+          "line": 179,
           "snippet": "migrationBuilder.CreateIndex(\nname: \"IX_user_read_models_Email\",\nschema: \"management_groups\",\ntable: \"user_read_models\",\ncolumn: \"Email\",\nunique: true)"
         }
       ],
       "verdict": "DESTRUCTIVE"
     },
     {
-      "path": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Migrations/Migrations/20261220122757_ReliableIntegrationEvents.cs",
+      "path": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Migrations/Migrations/20261220141441_ReliableIntegrationEvents.cs",
       "change": "added",
-      "sha256": "e7afb5963b2c68ed32fd997f275045de02b8477887d28f9440872f93bd9935cf",
+      "sha256": "d6f1626bf11810213c79d48bc87351968afea597b5ce03a6ef9e8f1f7e9de37f",
       "up": [
         {
           "op": "DropTable",
@@ -219,36 +197,60 @@
           "op": "AddColumn",
           "bucket": "SAFE",
           "line": 22,
-          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
+          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"resources\",\ntable: \"Outbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
           "line": 30,
-          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"resources\",\ntable: \"Outbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
           "line": 37,
-          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"text\",\nnullable: true)"
+          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"resources\",\ntable: \"Outbox\",\ntype: \"text\",\nnullable: true)"
         },
         {
           "op": "AddColumn",
           "bucket": "SAFE",
           "line": 44,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"resources\",\ntable: \"Outbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 51,
+          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 59,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 66,
+          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"text\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 73,
           "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"resources\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
         },
         {
           "op": "CreateTable",
           "bucket": "SAFE",
-          "line": 51,
+          "line": 80,
           "snippet": "migrationBuilder.CreateTable(\nname: \"group_copies\",\nschema: \"resources\",\ncolumns: table => new\n{\nId = table.Column<Guid>(type: \"uuid\", nullable: false),\nVersion = table.Column<long>(type: \"bigint\", nullable: false),\nData = table.Column<string>(type: \"jsonb\", nullable: false)\n},\nconstraints: table =>\n{\ntable.PrimaryKey(\"PK_group_copies\", x => x.Id);\n…"
         },
         {
           "op": "CreateIndex",
           "bucket": "SAFE",
-          "line": 65,
+          "line": 94,
           "snippet": "migrationBuilder.CreateIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"resources\",\ntable: \"Outbox\",\ncolumns: new[] { \"SentAt\", \"CreatedAt\" })"
         }
       ],
@@ -256,58 +258,204 @@
         {
           "op": "DropTable",
           "bucket": "SAFE",
-          "line": 75,
+          "line": 104,
           "snippet": "migrationBuilder.DropTable(\nname: \"group_copies\",\nschema: \"resources\")"
         },
         {
           "op": "DropIndex",
           "bucket": "SAFE",
-          "line": 79,
+          "line": 108,
           "snippet": "migrationBuilder.DropIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"resources\",\ntable: \"Outbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 84,
+          "line": 113,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"resources\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 118,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"resources\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 123,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"resources\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 128,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"resources\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 133,
           "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"resources\",\ntable: \"Inbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 89,
+          "line": 138,
           "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"resources\",\ntable: \"Inbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 94,
+          "line": 143,
           "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"resources\",\ntable: \"Inbox\")"
         },
         {
           "op": "DropColumn",
           "bucket": "SAFE",
-          "line": 99,
+          "line": 148,
           "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"resources\",\ntable: \"Inbox\")"
         },
         {
           "op": "CreateTable",
           "bucket": "SAFE",
-          "line": 104,
+          "line": 153,
           "snippet": "migrationBuilder.CreateTable(\nname: \"group_member_read_models\",\nschema: \"resources\",\ncolumns: table => new\n{\nGroupId = table.Column<Guid>(type: \"uuid\", nullable: false),\nUserId = table.Column<Guid>(type: \"uuid\", nullable: false)\n},\nconstraints: table =>\n{\ntable.PrimaryKey(\"PK_group_member_read_models\", x => new { x.GroupId, x.UserId });\n})"
         },
         {
           "op": "CreateTable",
           "bucket": "SAFE",
-          "line": 117,
+          "line": 166,
           "snippet": "migrationBuilder.CreateTable(\nname: \"group_read_models\",\nschema: \"resources\",\ncolumns: table => new\n{\nId = table.Column<Guid>(type: \"uuid\", nullable: false),\nOwnerId = table.Column<Guid>(type: \"uuid\", nullable: false)\n},\nconstraints: table =>\n{\ntable.PrimaryKey(\"PK_group_read_models\", x => x.Id);\n})"
         }
       ],
       "verdict": "DESTRUCTIVE"
+    },
+    {
+      "path": "backend/src/Modules/Users/ThingsBooksy.Modules.Users.Migrations/Migrations/20261220141417_ReliableIntegrationEvents.cs",
+      "change": "added",
+      "sha256": "e6f8c60fa564569d7971e2ccea5e2bb3d23def10f8e50e4daae3fac221769af2",
+      "up": [
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 14,
+          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"users\",\ntable: \"Outbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 22,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"users\",\ntable: \"Outbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 29,
+          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"users\",\ntable: \"Outbox\",\ntype: \"text\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 36,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"users\",\ntable: \"Outbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 43,
+          "snippet": "migrationBuilder.AddColumn<int>(\nname: \"Attempts\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"integer\",\nnullable: false,\ndefaultValue: 0)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 51,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"FailedAt\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 58,
+          "snippet": "migrationBuilder.AddColumn<string>(\nname: \"LastError\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"text\",\nnullable: true)"
+        },
+        {
+          "op": "AddColumn",
+          "bucket": "SAFE",
+          "line": 65,
+          "snippet": "migrationBuilder.AddColumn<DateTime>(\nname: \"NextAttemptAt\",\nschema: \"users\",\ntable: \"Inbox\",\ntype: \"timestamp without time zone\",\nnullable: true)"
+        },
+        {
+          "op": "CreateIndex",
+          "bucket": "SAFE",
+          "line": 72,
+          "snippet": "migrationBuilder.CreateIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"users\",\ntable: \"Outbox\",\ncolumns: new[] { \"SentAt\", \"CreatedAt\" })"
+        }
+      ],
+      "down": [
+        {
+          "op": "DropIndex",
+          "bucket": "SAFE",
+          "line": 82,
+          "snippet": "migrationBuilder.DropIndex(\nname: \"IX_Outbox_SentAt_CreatedAt\",\nschema: \"users\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 87,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"users\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 92,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"users\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 97,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"users\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 102,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"users\",\ntable: \"Outbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 107,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"Attempts\",\nschema: \"users\",\ntable: \"Inbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 112,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"FailedAt\",\nschema: \"users\",\ntable: \"Inbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 117,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"LastError\",\nschema: \"users\",\ntable: \"Inbox\")"
+        },
+        {
+          "op": "DropColumn",
+          "bucket": "SAFE",
+          "line": 122,
+          "snippet": "migrationBuilder.DropColumn(\nname: \"NextAttemptAt\",\nschema: \"users\",\ntable: \"Inbox\")"
+        }
+      ],
+      "verdict": "CLEAR"
     }
   ],
   "verdict": "DESTRUCTIVE",
-  "migration_sha": "968ea16cf2546f78e8907d4a678c2eb579cbb81552362b7ba6630761e68915ed",
-  "g2b_required": true,
+  "migration_sha": "e88e0c9a60f8dabb2e3508a27129460f6fd42ef8a92f965b1ed15c89a65996b1",
+  "g2b_required": false,
+  "g2b_waived": {
+    "reason": "The application is not deployed; only local development databases exist. Set to true before the first deployment.",
+    "answer_ref": "toolu_01Y33MvuKxQUutCEAJfzLbGS (runs/017-inbox-outbox-pattern/journal.jsonl)"
+  },
   "be_writer_claims": [
     {
       "path": "impl/be-writer.C3a.mg/result.json",
@@ -325,6 +473,6 @@
   "be_writer_claim": "ADDITIVE",
   "be_writer_claim_note": "forecast made by be-writer in C3a before the migration file existed (it cannot see Down() risks)",
   "claim_mismatch": true,
-  "computed_at": "2026-12-20T13:31:02.074Z",
+  "computed_at": "2026-12-20T14:17:06.903Z",
   "hash_version": 2
 }

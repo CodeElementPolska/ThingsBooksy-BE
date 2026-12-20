@@ -10,6 +10,10 @@ All shapes in this document are production data shapes. They are created in the 
 | Id | uuid PK | unchanged; = message id (event identity, ASM-6) |
 | CorrelationId, UserId, Name, Type, Data, TraceId, CreatedAt | as today | unchanged |
 | SentAt | timestamp null | **meaning changes to "completed"**: set when every receiving module has processed or parked the event |
+| Attempts | int, default 0 | **new** (DEC-16); failed deliveries outside a receiver's handler |
+| LastError | text null | **new** (DEC-16) |
+| NextAttemptAt | timestamp null | **new** (DEC-16); earliest time of the next try |
+| FailedAt | timestamp null | **new** (DEC-16); set when the event is set aside; such a row is never offered again and never cleaned up |
 
 Index: `(SentAt, CreatedAt)`, used by the processor query (new).
 
@@ -39,7 +43,7 @@ New: `MaxAttempts` = 5 and `Backoff` = [1 s, 2 s, 4 s, 8 s]. Existing: `Enabled`
 | Version | bigint | version of the last applied event |
 | Data | jsonb | TData = the content carried by the events |
 
-The type is abstract. Each module declares its copy as an `internal sealed` subclass (`UserReadModel : ReadModel<UserData>`, `GroupReadModel : ReadModel<GroupState>`) with `internal static Upsert(TEvent)` (constitution IX). Behaviour: `Upsert(TEvent)` creates the copy from an event. `Apply(TEvent)` replaces `Version` and `Data` only if `event.Version > Version`; otherwise it changes nothing.
+The type is abstract. Each module declares its copy as an `internal sealed` subclass (`UserReadModel : ReadModel<UserData>`, `GroupReadModel : ReadModel<GroupState>`) with `internal static Upsert(TEvent)` (constitution IX). Behaviour: `Upsert(TEvent)` creates the copy from an event. `Apply(TEvent)` replaces `Version` and `Data` only if `event.Version > Version`; otherwise it changes nothing. `Version` is a concurrency token, so a lost race fails and is retried instead of overwriting a newer copy.
 
 ### IReadModelEvent<TData> (Shared.Abstractions, new)
 `ReadModelId`, `Version`, `Data`. It is implemented by the events that feed a copy.
@@ -48,7 +52,7 @@ The type is abstract. Each module declares its copy as an `internal sealed` subc
 
 ## ManagementGroups (schema `management_groups`)
 
-- **ManagementGroup**: new column `Version` bigint, not null, default 0. Create sets it to 1; add member, remove member and delete raise it by 1.
+- **ManagementGroup**: new column `Version` bigint, not null, default 0. Create sets it to 1; add member, remove member, delete and restore raise it by 1.
 - **User copy**: the old table `user_read_models` (Id, Email) is **dropped** at the end of phase B (tasks T034/T035). The new table, under a new name (e.g. `user_copies`, fixed in the skeleton), is `ReadModel<UserData>` (Id, Version, Data jsonb `{ "Email": "…" }`), created empty (DEC-7). It has a unique expression index on `lower("Data"->>'Email')` (raw SQL in the migration). E-mails are stored lower-cased as today (F-3).
 
 ## Resources (schema `resources`)
@@ -65,5 +69,5 @@ Only the inbox and outbox shape changes listed above.
 (none) --event v1..n--> copy(v=n)              create from any first event
 copy(v) --event w>v--> copy(w, state of event)  apply
 copy(v) --event w<=v--> copy(v)                 ignore (late / duplicate)
-copy(Deleted=true) behaves as (none) for access checks; it is only replaced by a higher version, which never exists after delete
+copy(Deleted=true) behaves as (none) for access checks; it is only replaced by a higher version (a restore)
 ```

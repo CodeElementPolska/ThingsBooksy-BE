@@ -1,0 +1,183 @@
+{
+  "provenance": {
+    "author_agent": "review-security-authz",
+    "run_id": "017-inbox-outbox-pattern-review-security-authz-mxvx0arb",
+    "story": "017-inbox-outbox-pattern",
+    "phase": "C5",
+    "inputs": [
+      {
+        "path": "runs/017-inbox-outbox-pattern/review/round-1/diff.patch",
+        "sha256": "ea38f6da8490acaf8ba851aac95018b0689185af4895828304fd5661802c0faa"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/review/round-1/scope.json",
+        "sha256": "02f46a0a6b301caddb1ec10a46908ff23332dc886dbf6113a9efb0948e5142df"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/story.md",
+        "sha256": "61996d391da399db289d8c1cdf1754b4aee115d277efe4eba220bed89ad335e3"
+      },
+      {
+        "path": "specs/017-inbox-outbox-pattern/spec.md",
+        "sha256": "546103d62babead0e370f5353d1a009c985efac541b06e39b888ea173aa3d4e7"
+      },
+      {
+        "path": "runs/017-inbox-outbox-pattern/contract-next.json",
+        "sha256": "bd9c229cadca128165212735d16856ddcdf0b9c031f24b4daf313fd1fd7efa79"
+      }
+    ],
+    "schema_version": "1"
+  },
+  "reviewer": "review-security-authz",
+  "round": 1,
+  "scope": {
+    "diff_sha": "9a9a1c210832cd421be935411b531b2edf494081",
+    "files": [
+      "backend/src/Bootstrapper/ThingsBooksy.Bootstrapper/Program.cs",
+      "backend/src/Bootstrapper/ThingsBooksy.Bootstrapper/appsettings.json",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/ManagementGroupConfiguration.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/Configurations/UserCopyConfiguration.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ManagementGroupsDbContext.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/DAL/ReadModels/UserReadModel.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Domain/ManagementGroup.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Events/Handlers/UserSignedUpHandler.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/AddGroupMemberCommandHandler.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/DataProviders/AddGroupMemberCommandDataProvider.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/AddGroupMember/DataProviders/IAddGroupMemberCommandDataProvider.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/CreateManagementGroup/CreateManagementGroupCommandHandler.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DataProviders/DeleteManagementGroupCommandDataProvider.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DataProviders/IDeleteManagementGroupCommandDataProvider.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/DeleteManagementGroup/DeleteManagementGroupCommandHandler.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/GetGroupMembers/DataProviders/GetGroupMembersQueryDataProvider.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RemoveGroupMember/DataProviders/RemoveGroupMemberCommandDataProvider.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RemoveGroupMember/RemoveGroupMemberCommandHandler.cs",
+      "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Migrations/Migrations/20261220122742_ReliableIntegrationEvents.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/Configurations/GroupCopyConfiguration.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ReadModels/GroupReadModel.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/DAL/ResourcesDbContext.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupCopyUpdates.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupCreatedHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupDeletedHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupMemberAddedHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupMemberRemovedHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceInstance/CreateResourceInstanceCommandHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceInstance/DataProviders/CreateResourceInstanceCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceInstance/DataProviders/ICreateResourceInstanceCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceSchema/CreateResourceSchemaCommandHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceSchema/DataProviders/CreateResourceSchemaCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/CreateResourceSchema/DataProviders/ICreateResourceSchemaCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceInstance/DataProviders/DeleteResourceInstanceCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceSchema/DataProviders/DeleteResourceSchemaCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceSchema/DataProviders/IDeleteResourceSchemaCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/DeleteResourceSchema/DeleteResourceSchemaCommandHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceInstance/DataProviders/GetResourceInstanceQueryDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceInstances/DataProviders/GetResourceInstancesQueryDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceSchema/DataProviders/GetResourceSchemaQueryDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/GetResourceSchemas/DataProviders/GetResourceSchemasQueryDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceInstance/DataProviders/UpdateResourceInstanceCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceSchema/DataProviders/IUpdateResourceSchemaCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceSchema/DataProviders/UpdateResourceSchemaCommandDataProvider.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Features/UpdateResourceSchema/UpdateResourceSchemaCommandHandler.cs",
+      "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Migrations/Migrations/20261220122757_ReliableIntegrationEvents.cs",
+      "backend/src/Modules/Users/ThingsBooksy.Modules.Users.Core/Features/SignUp/SignUpHandler.cs",
+      "backend/src/Modules/Users/ThingsBooksy.Modules.Users.Migrations/Migrations/20261009113053_ReliableIntegrationEvents.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupCreated.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupDeleted.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupMemberAdded.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupMemberRemoved.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/ManagementGroups/GroupState.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/Users/UserData.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Events/Users/UserSignedUp.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Abstractions/Messaging/IReadModelEvent.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Extensions.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfInbox.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfOutbox.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EventReceiverRegistry.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/Extensions.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/IInbox.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/IOutbox.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxDelivery.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxEventHandlerDecorator.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxMessage.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxResult.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxRetryPolicy.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/InboxTypeRegistry.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxBroker.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxCleanupProcessor.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxMessage.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxOptions.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/OutboxTypeRegistry.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/Decorators/TransactionalCommandHandlerDecorator.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/Extensions.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/PostgresUnitOfWork.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Postgres/UnitOfWorkScope.cs",
+      "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/ReadModels/ReadModel.cs"
+    ]
+  },
+  "findings": [
+    {
+      "id": "review-security-authz-1-1",
+      "file": "backend/src/Modules/ManagementGroups/ThingsBooksy.Modules.ManagementGroups.Core/Features/RemoveGroupMember/DataProviders/RemoveGroupMemberCommandDataProvider.cs",
+      "line": 21,
+      "rule_ref": "AC-14",
+      "severity": "BLOCKER",
+      "type": "AUTHZ",
+      "message": "Two concurrent membership changes of one group can give a removed person permanent access in Resources. The group lock and the member list are read in ONE SQL statement (FromSql ... FOR UPDATE plus Include, which EF runs as a LEFT JOIN because no split query is configured). The transaction runs at the PostgreSQL default, READ COMMITTED, where the statement snapshot is taken before the lock wait. When the waiting transaction gets the lock, it sees the new group row (new Version), but the joined GroupMembers rows still come from the old snapshot. Example: the owner removes X and Y at the same time. T1 removes X and publishes v(n+1) with members {Y}. T2 was waiting; it resumes with Version n+1 but stale members {X, Y}, removes Y, and publishes v(n+2) with MemberIds {X}. Resources applies the highest version, so X is a member again although the source has no such row. X keeps read access until some later membership change, and nothing is parked or logged. The same happens for 'remove X' concurrent with 'add Z'. Two concurrent adds lose one member's access. This breaks AC-8, AC-12 and AC-14, and the spec edge case 'each gets its own version and a full, consistent member list'. The same query is in AddGroupMemberCommandDataProvider.cs:22 and DeleteManagementGroupCommandDataProvider.cs:21 (harmless in Delete, because Deleted = true wins). Derived from the code and documented PostgreSQL READ COMMITTED semantics; not executed, and no test for concurrent membership changes was found.",
+      "evidence": "RemoveGroupMemberCommandDataProvider.cs:20-23 FromSql(SELECT * FROM management_groups.\"ManagementGroups\" WHERE \"Id\" = {groupId} FOR UPDATE).Include(x => x.Members).FirstOrDefaultAsync(ct); PostgresUnitOfWork.cs:26 BeginTransactionAsync() with no isolation level; no UseQuerySplittingBehavior/AsSplitQuery/IsolationLevel in backend; RemoveGroupMemberCommandHandler.cs:37-40; ManagementGroup.cs:75-76 ToState(); GroupReadModel.cs IsMember.",
+      "suggested_fix": "Take the lock and read the members in two statements: load the group with FOR UPDATE and no Include, then `await _dbContext.Entry(group).Collection(x => x.Members).LoadAsync(ct)`. Under READ COMMITTED the second statement gets a fresh snapshot after the lock is held. Apply it in the Add, Remove and Delete providers. Add an integration test that holds the group lock in one transaction, starts a second membership change, commits the first, and asserts that the last event's MemberIds equal the GroupMembers rows.",
+      "rule_candidate": {
+        "kind": "script",
+        "description": "Flag a FromSql query containing 'FOR UPDATE' that is followed by .Include(...) in the same query: the included rows come from the pre-lock snapshot."
+      }
+    },
+    {
+      "id": "review-security-authz-1-2",
+      "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupDeletedHandler.cs",
+      "line": 25,
+      "rule_ref": "AC-14",
+      "severity": "BLOCKER",
+      "type": "DATA_SAFETY",
+      "message": "A late GroupDeleted event wipes the data of a live group. The handler soft-deletes all instances and HARD-deletes all schemas of the group before, and regardless of, the version check; only the group copy is protected by Version. FR-009 says a lower or equal version 'changes nothing'. This story makes the out-of-order case reachable, because a failing event is now retried while later events are delivered. Sequence: delete group (v3) and its delivery fails transiently; the owner restores the group (POST /management-groups/{id}/restore, Version unchanged) and adds a member (v4, Deleted = false); Resources applies v4, so the group is usable, and the owner creates a schema; the retry of v3 then succeeds, the copy correctly ignores v3, but the new schemas are permanently deleted and the new instances are soft-deleted. The window is narrow (the retry schedule, about 15 s) and needs a restore, but the schema loss cannot be undone.",
+      "evidence": "GroupDeletedHandler.cs:25-31 ExecuteUpdateAsync on ResourceInstances; :34-37 ExecuteDeleteAsync on ResourceSchemas; only then :41 ApplyGroupEventAsync. EfOutbox.cs:121-124 continues with later events while an earlier one waits for retry. ManagementGroup.cs:68 Restore does not raise Version; AddMember does Version++ and ToState() then carries Deleted = false.",
+      "suggested_fix": "Apply the group event first and run the cascade only if the event was taken (copy missing, or event version higher than the copy's version). For example, let ApplyGroupEventAsync / ReadModel.Apply return bool and return early from GroupDeletedHandler when it is false. Add a test that delivers GroupDeleted v3 after GroupMemberAdded v4 and asserts that schemas and instances are unchanged."
+    },
+    {
+      "id": "review-security-authz-1-3",
+      "file": "backend/src/Modules/Resources/ThingsBooksy.Modules.Resources.Core/Events/Handlers/GroupCopyUpdates.cs",
+      "line": 23,
+      "rule_ref": "CWE-362",
+      "severity": "MAJOR",
+      "type": "AUTHZ",
+      "message": "The 'highest version wins' rule is a read-compare-write in memory with no database guard: no row lock, no concurrency token on Version, no conditional UPDATE. Within one process the outbox loop is sequential, so it holds. With two application instances on one database (scale-out, or a rolling restart where the old and new host overlap) both workers load the same unsent rows. One can apply 'removed' v3 while the other, having read the copy at v1, commits 'added' v2 last. The copy then goes back to v2, both events are marked processed, and the removed person keeps access with no log entry. The inbox key does not help, because these are two different message ids. Rated MAJOR and not BLOCKER because no multi-instance setup was found. The single-instance assumption is not stated in the spec, plan or research files; ADR-003 was outside the reviewer's read scope.",
+      "evidence": "GroupCopyUpdates.cs:23 and :30; ReadModel.cs:25; GroupCopyConfiguration.cs Version IsRequired() without IsConcurrencyToken; EfOutbox.cs:100 rows are not claimed or locked; OutboxProcessor.cs:44 guards one process only.",
+      "suggested_fix": "Mark Version as a concurrency token on group_copies and user_copies (`.IsConcurrencyToken()`). A lost race then throws, the inbox records a failed attempt, and the retry re-reads the newer version. This needs no table change. Alternatively, state in the ADR that only one instance may run."
+    },
+    {
+      "id": "review-security-authz-1-4",
+      "file": "backend/src/Shared/ThingsBooksy.Shared.Infrastructure/Messaging/Outbox/EfOutbox.cs",
+      "line": 111,
+      "rule_ref": "AC-7",
+      "severity": "MINOR",
+      "type": "DATA_SAFETY",
+      "message": "An outbox row whose payload cannot be deserialized blocks every event behind it. Deserialize runs outside the try block, so an exception leaves the loop and ends this module's run. The rows are read oldest first, so the same row fails again every second and no later event of the module is delivered, including GroupMemberRemoved. The row never reaches an inbox, so it is never counted, parked or logged as AC-6 requires. Rated MINOR because the application writes these payloads itself; it needs an incompatible event change with rows still pending, or a damaged row.",
+      "evidence": "EfOutbox.cs:108-111 deserialization before the per-message try at :119; OutboxProcessor.cs:61-64 catches the exception for the whole run.",
+      "suggested_fix": "Move type resolution and deserialization inside the per-message try block, so one unreadable row is logged and skipped and the loop continues."
+    },
+    {
+      "id": "review-security-authz-1-5",
+      "file": "backend/src/Modules/Users/ThingsBooksy.Modules.Users.Core/Features/SignUp/SignUpHandler.cs",
+      "line": 53,
+      "severity": "OPINION",
+      "type": "SECURITY",
+      "message": "Existing behaviour, not introduced by this story: the anonymous sign-up endpoint takes the role from the request body, and 'admin' is a seeded role, so anyone can register as admin. No endpoint in the modules checks a role or permission today, so nothing is exposed yet, but it becomes a privilege escalation as soon as one does. Worth a separate issue.",
+      "evidence": "UsersModule.cs:53-55 passes request.Role; SignUpHandler.cs:53 uses command.Role; UsersInitializer.cs:27 Role.Create(Role.Admin, _permissions).",
+      "suggested_fix": "In a separate issue, ignore or reject the role sent by an anonymous caller and always assign the default role."
+    }
+  ],
+  "summary": {
+    "blockers": 2,
+    "majors": 1,
+    "minors": 1,
+    "opinions": 1
+  }
+}

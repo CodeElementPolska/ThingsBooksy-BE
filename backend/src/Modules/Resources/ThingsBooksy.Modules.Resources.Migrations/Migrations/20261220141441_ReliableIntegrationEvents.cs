@@ -22,6 +22,35 @@ namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
             migrationBuilder.AddColumn<int>(
                 name: "Attempts",
                 schema: "resources",
+                table: "Outbox",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "FailedAt",
+                schema: "resources",
+                table: "Outbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "LastError",
+                schema: "resources",
+                table: "Outbox",
+                type: "text",
+                nullable: true);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "NextAttemptAt",
+                schema: "resources",
+                table: "Outbox",
+                type: "timestamp without time zone",
+                nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "Attempts",
+                schema: "resources",
                 table: "Inbox",
                 type: "integer",
                 nullable: false,
@@ -78,6 +107,26 @@ namespace ThingsBooksy.Modules.Resources.Migrations.Migrations
 
             migrationBuilder.DropIndex(
                 name: "IX_Outbox_SentAt_CreatedAt",
+                schema: "resources",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "Attempts",
+                schema: "resources",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "FailedAt",
+                schema: "resources",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "LastError",
+                schema: "resources",
+                table: "Outbox");
+
+            migrationBuilder.DropColumn(
+                name: "NextAttemptAt",
                 schema: "resources",
                 table: "Outbox");
 

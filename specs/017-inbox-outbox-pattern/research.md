@@ -36,7 +36,7 @@ All owner decisions are closed (DEC-1..DEC-7, `runs/017-inbox-outbox-pattern/dis
 
 - **Decision**: `ManagementGroup.Version` (long). Create sets it to 1. `AddMember`, `RemoveMember` and `Delete` raise it by one inside the domain method. The add, remove and delete data providers load the group with a row lock (`SELECT … FOR UPDATE` through `FromSql`, inside the UoW transaction of R1). Every group event carries `GroupId`, `Version` and the `GroupState` after the change. `GroupMemberAdded`/`Removed` keep `UserId` (ASM-15).
 - **Rationale**: F-10 (4): there is no concurrency guard today. The lock serialises the membership changes of one group, so versions are unique and every snapshot is consistent (ASM-14). The owner is not a member row (F-10 (1)), so `GroupState.OwnerId` is separate from `MemberIds`.
-- **Restore / Update**: they publish nothing and do not raise the version (out of scope, ASM-8).
+- **Restore**: raises the version and publishes `GroupRestored` (DEC-15, 2026-12-20; replaces ASM-8). **Update**: publishes nothing and does not raise the version.
 
 ## R5 — Configuration (AC-10)
 
